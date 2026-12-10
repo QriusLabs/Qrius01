@@ -102,7 +102,7 @@ SIDE = {"T": 2, "CT": 3}
 # fails the write. Only obs + act may ever be model inputs. next_* are world-model
 # targets; tgt_* are future-derived labels (true enemy state, round outcome, time
 # left) and must never be inputs.
-META_COLS = ["tick", "next_tick", "ego", "ego_team", "round_idx"]
+META_COLS = ["demo", "tick", "next_tick", "ego", "ego_team", "round_idx"]
 FUTURE_LABELS = ["round_won", "ticks_to_end", "terminal", "round_reason"]
 
 
@@ -271,6 +271,7 @@ def main():
     ap.add_argument("out", nargs="?", help="output transitions parquet")
     ap.add_argument("--chunk", type=int, default=8, help="ticks per decision step (default 8)")
     ap.add_argument("--events", help="round-events sidecar (default: <ticks>.events.parquet)")
+    ap.add_argument("--demo-id", help="match id stored in the demo column (default: file name)")
     ap.add_argument("--no-rounds", action="store_true",
                     help="allow transitions across round breaks (no round labels)")
     args = ap.parse_args()
@@ -302,6 +303,7 @@ def main():
     res = build_from(sub, ticks, kept, btn, args.chunk, windows)
     if not len(res):
         sys.exit("no transitions produced")
+    res.insert(0, "demo", args.demo_id or os.path.basename(args.ticks).split(".")[0])
     assert_no_leak(res)
     out = args.out or args.ticks.replace(".parquet", "") + ".transitions.parquet"
     import pyarrow as pa

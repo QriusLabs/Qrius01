@@ -12,7 +12,8 @@ silently produce an incomplete (and, for the spotted mask, leaked) dataset.
     python parse_demo.py data/<match>.dem data/<match>.parquet --rate 8
 
 Output: one row per (tick, player) with position, view angles, health,
-team, alive, the button bitmask (buttons, uint64), and the spotted mask. Mouse movement is
+team, alive, a uint64 'buttons' mask packed from named button states in the fixed
+BUTTON_BITS order (see below), and the spotted mask. Mouse movement is
 NOT in a demo; the aim deltas (dyaw/dpitch) and the spotted-mask MASKING
 are built downstream in the transition writer, which needs these columns to
 exist -- which is why they are hard requirements here.
@@ -26,9 +27,30 @@ REQUIRED_PROPS = [
     "X", "Y", "Z",            # position
     "pitch", "yaw",           # view angles (aim deltas derived downstream)
     "health", "team_num", "is_alive",
-    "buttons",                # combined button bitmask, uint64 (the action)
+    # the action: named button states, packed into our own "buttons" mask below.
+    # (demoparser2's raw "buttons" field is missing on newer CS2 builds, e.g. patch 14174)
+    "FORWARD", "BACK", "LEFT", "RIGHT", "JUMP", "DUCK", "is_walking",
+    "FIRE", "RIGHTCLICK", "USE", "RELOAD",
     "approximate_spotted_by", # demoparser2 name for m_bSpottedByMask -> radar mask (see NOTE)
 ]
+# Fixed bit order of our button mask -- identical on every CS2 build. Never reorder:
+# every transitions file ever written depends on it.
+BUTTON_BITS = ["FORWARD", "BACK", "LEFT", "RIGHT", "JUMP", "DUCK", "is_walking",
+               "FIRE", "RIGHTCLICK", "USE", "RELOAD"]
+
+
+def pack_buttons(df):
+    """Replace the named button columns with one uint64 'buttons' mask (bit i = BUTTON_BITS[i])."""
+    import numpy as np
+    mask = np.zeros(len(df), dtype=np.uint64)
+    for i, name in enumerate(BUTTON_BITS):
+        on = df[name].astype("boolean").fillna(False).to_numpy(dtype=bool)
+        mask |= on.astype(np.uint64) << np.uint64(i)
+    df = df.drop(columns=BUTTON_BITS)
+    df["buttons"] = mask
+    return df
+
+
 # Optional extras: dropped with a warning if this build lacks them.
 OPTIONAL_PROPS = ["armor_value", "active_weapon"]
 
@@ -163,6 +185,7 @@ def main():
         keep = set(sorted(df["tick"].unique())[::args.rate])
         df = df[df["tick"].isin(keep)]
 
+    df = pack_buttons(df)
     df.to_parquet(out)
     write_round_events(parser, os.path.splitext(out)[0] + ".events.parquet")
     print(f"wrote {out}: {len(df):,} rows, {df['tick'].nunique():,} ticks "
