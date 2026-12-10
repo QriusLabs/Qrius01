@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""Turn a per-tick parquet from parse_demo.py into masked planning transitions (R3a).
+
+Each output row = one (ego player, decision step):
+    obs_t  ->  action chunk  ->  obs_{t+K}
+plus the full (unmasked) enemy state at t+K as TRAINING TARGETS ONLY (tgt_* columns).
+
+Masking is radar-level: an enemy's position enters the ego's observation only if
+its approximate_spotted_by list shares a steamid with the ego's team at that tick.
+Hidden enemies are zeroed with vis=0. Enemy health is never observed (the HUD does
+not show it); the count of enemies alive is (the HUD does). tgt_* columns must
+never be fed to the encoder.
+
+Action = buttons OR'd over the K ticks of the chunk (uint64)
+       + aim delta between t and t+K (dyaw wrapped to [-180, 180), dpitch).
+
+    python3 parse_demo.py data/match.dem data/match.ticks.parquet --rate 1
+    python3 transition_writer.py data/match.ticks.parquet data/match.transitions.parquet --chunk 8
+
+Python 3.9 compatible; pandas/numpy; parquet via pyarrow (features available in 21+).
+"""
+import argparse
+import sys
+
+import numpy as np
+import pandas as pd
+
+N_MATES, N_ENEMIES = 4, 5
+EGO_FEATS = ["X", "Y", "Z", "pitch", "yaw", "health"]
+MATE_FEATS = ["X", "Y", "Z", "health"]      # teammates' HP is on the HUD
+ENEMY_FEATS = ["X", "Y", "Z"]               # enemy HP is not
+REQUIRED = ["tick", "steamid", "team_num", "is_alive", "buttons",
+            "approximate_spotted_by", "X", "Y", "Z", "pitch", "yaw", "health"]
+
+
+def wrap_deg(d):
+    return ((d + 180.0) % 360.0) - 180.0
+
+
+def ids_of(spotted_by):
+    """approximate_spotted_by cell -> set of int steamids (list / ndarray / None)."""
+    if spotted_by is None:
+        return set()
+    try:
+        return {int(s) for s in spotted_by}
+    except TypeError:
+        return set()
+
+
+def enemy_visible(spotted_by, team_ids):
+    """Radar rule: visible iff at least one spotter is on the ego's team."""
+    return bool(ids_of(spotted_by) & team_ids)
+
+
+def snapshot(rows, ego_id):
+    """Masked obs + full enemy targets for one ego at one tick.
+    rows: list of dicts for that tick (one per player). Returns (obs, tgt) or None."""
+    ego = next((r for r in rows if int(r["steamid"]) == ego_id), None)
+    if ego is None:
+        return None
+    team = int(ego["team_num"])
+    team_ids = {int(r["steamid"]) for r in rows if int(r["team_num"]) == team}
+    mates = sorted((r for r in rows if int(r["team_num"]) == team and int(r["steamid"]) != ego_id),
+                   key=lambda r: int(r["steamid"]))
+    enemies = sorted((r for r in rows if int(r["team_num"]) in (2, 3) and int(r["team_num"]) != team),
+                     key=lambda r: int(r["steamid"]))
+    obs = {"ego_alive": float(bool(ego["is_alive"]))}
+    for f in EGO_FEATS:
+        obs["ego_" + f] = float(ego[f])
+    for i in range(N_MATES):
+        r = mates[i] if i < len(mates) else None
+        obs["mate%d_alive" % i] = float(bool(r["is_alive"])) if r is not None else 0.0
+        for f in MATE_FEATS:
+            obs["mate%d_%s" % (i, f)] = float(r[f]) if r is not None else 0.0
+    obs["enemies_alive"] = float(sum(1 for r in enemies if bool(r["is_alive"])))
+    tgt = {}
+    for j in range(N_ENEMIES):
+        r = enemies[j] if j < len(enemies) else None
+        vis = (r is not None and bool(r["is_alive"])
+               and enemy_visible(r["approximate_spotted_by"], team_ids))
+        obs["enemy%d_vis" % j] = float(vis)
+        for f in ENEMY_FEATS:
+            obs["enemy%d_%s" % (j, f)] = float(r[f]) if vis else 0.0
+        tgt["tgt_enemy%d_alive" % j] = float(bool(r["is_alive"])) if r is not None else 0.0
+        for f in ENEMY_FEATS:
+            tgt["tgt_enemy%d_%s" % (j, f)] = float(r[f]) if r is not None else 0.0
+    return obs, tgt
+
+
+def chunk_buttons(light, chunk):
+    """light: tick/steamid/team_num/buttons for every tick.
+    Returns (ticks, kept, btn) where btn[(chunk_idx, steamid)] = buttons OR'd over the chunk."""
+    light = light[light["team_num"].isin([2, 3]) & light["steamid"].notna()]
+    ticks = np.sort(light["tick"].unique())
+    kept = ticks[::chunk]
+    cid = np.searchsorted(ticks, light["tick"].to_numpy()) // chunk
+    sid = light["steamid"].to_numpy().astype(np.uint64)
+    b = np.nan_to_num(light["buttons"].to_numpy(dtype=np.float64)).astype(np.uint64)
+    order = np.lexsort((sid, cid))
+    cid, sid, b = cid[order], sid[order], b[order]
+    if len(cid) == 0:
+        return ticks, kept, {}
+    start = np.flatnonzero(np.r_[True, (cid[1:] != cid[:-1]) | (sid[1:] != sid[:-1])])
+    ored = np.bitwise_or.reduceat(b, start)
+    btn = {(int(c), int(s)): int(v) for c, s, v in zip(cid[start], sid[start], ored)}
+    return ticks, kept, btn
+
+
+def _to_frame(rows):
+    f = pd.DataFrame(rows)
+    f["act_buttons"] = np.array(f["act_buttons"].tolist(), dtype=np.uint64)
+    f["ego"] = np.array(f["ego"].tolist(), dtype=np.uint64)
+    fcols = [c for c in f.columns if f[c].dtype == np.float64]
+    f[fcols] = f[fcols].astype(np.float32)
+    return f
+
+
+def build_from(sub, ticks, kept, btn, chunk, batch_size=20000):
+    """sub: full rows for the kept ticks only. Builds transitions in batches."""
+    sub = sub[sub["team_num"].isin([2, 3]) & sub["steamid"].notna()]
+    by_tick = {int(t): g.to_dict("records") for t, g in sub.groupby("tick", sort=True)}
+    step = float(np.median(np.diff(kept))) if len(kept) > 1 else float(chunk)
+    frames, batch = [], []
+    for i in range(len(kept) - 1):
+        t0, t1 = int(kept[i]), int(kept[i + 1])
+        if t1 - t0 > 2 * step or t0 not in by_tick or t1 not in by_tick:
+            continue                      # gap / pause in the demo: never bridge it
+        rows0, rows1 = by_tick[t0], by_tick[t1]
+        for ego in rows0:
+            if not bool(ego["is_alive"]):
+                continue
+            sid = int(ego["steamid"])
+            s0, s1 = snapshot(rows0, sid), snapshot(rows1, sid)
+            if s0 is None or s1 is None:
+                continue
+            obs0, _ = s0
+            obs1, tgt1 = s1
+            row = {"tick": t0, "next_tick": t1, "ego": sid, "ego_team": int(ego["team_num"])}
+            row.update(obs0)
+            row["act_buttons"] = btn.get((i, sid), 0)
+            row["act_dyaw"] = wrap_deg(obs1["ego_yaw"] - obs0["ego_yaw"])
+            row["act_dpitch"] = obs1["ego_pitch"] - obs0["ego_pitch"]
+            for k, v in obs1.items():
+                row["next_" + k] = v
+            row.update(tgt1)
+            batch.append(row)
+            if len(batch) >= batch_size:
+                frames.append(_to_frame(batch))
+                batch = []
+    if batch:
+        frames.append(_to_frame(batch))
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+
+
+def build_transitions(df, chunk):
+    """In-memory path (tests, small inputs)."""
+    ticks, kept, btn = chunk_buttons(df[["tick", "steamid", "team_num", "buttons"]], chunk)
+    if len(ticks) < chunk + 1:
+        return pd.DataFrame()
+    return build_from(df[df["tick"].isin(kept)], ticks, kept, btn, chunk)
+
+
+def assert_no_leak(res):
+    """Hard check: a hidden enemy must carry no position in obs or next-obs."""
+    for prefix in ("", "next_"):
+        for j in range(N_ENEMIES):
+            hidden = res[prefix + "enemy%d_vis" % j] == 0
+            for f in ENEMY_FEATS:
+                col = prefix + "enemy%d_%s" % (j, f)
+                bad = int((res.loc[hidden, col] != 0).sum())
+                if bad:
+                    raise AssertionError("LEAK: %d hidden rows carry %s" % (bad, col))
+    if any(c.startswith(("enemy", "next_enemy")) and c.endswith("health") for c in res.columns):
+        raise AssertionError("LEAK: enemy health present in observations")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("ticks", help="per-tick parquet from parse_demo.py (ideally --rate 1)")
+    ap.add_argument("out", nargs="?", help="output transitions parquet")
+    ap.add_argument("--chunk", type=int, default=8, help="ticks per decision step (default 8)")
+    args = ap.parse_args()
+    if args.chunk < 1:
+        sys.exit("--chunk must be >= 1")
+    import pyarrow.parquet as pq
+    have = set(pq.read_schema(args.ticks).names)
+    missing = [c for c in REQUIRED if c not in have]
+    if missing:
+        sys.exit("input lacks required columns %s -- re-run parse_demo.py" % missing)
+    # pass 1: light numeric columns for every tick -> decision ticks + chunk button-OR
+    light = pd.read_parquet(args.ticks, columns=["tick", "steamid", "team_num", "buttons"])
+    ticks, kept, btn = chunk_buttons(light, args.chunk)
+    del light
+    if len(ticks) < args.chunk + 1:
+        sys.exit("demo too short for --chunk %d" % args.chunk)
+    # pass 2: heavy columns (incl. spotted lists) only for the decision ticks
+    sub = pd.read_parquet(args.ticks, columns=REQUIRED,
+                          filters=[("tick", "in", [int(t) for t in kept])])
+    res = build_from(sub, ticks, kept, btn, args.chunk)
+    if not len(res):
+        sys.exit("no transitions produced")
+    assert_no_leak(res)
+    out = args.out or args.ticks.replace(".parquet", "") + ".transitions.parquet"
+    res.to_parquet(out, index=False)
+    vis = [float(res["enemy%d_vis" % j].mean()) for j in range(N_ENEMIES)]
+    print("wrote %s: %d transitions, %d egos, %d steps, %d cols"
+          % (out, len(res), res["ego"].nunique(), res["tick"].nunique(), res.shape[1]))
+    print("enemy visible rate per slot:", ["%.4f" % v for v in vis])
+    print("leak check: PASS")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,76 @@
+"""Tests for the radar masking + action logic. Run: python3 test_transition_writer.py"""
+import numpy as np
+import pandas as pd
+
+from transition_writer import (assert_no_leak, build_transitions, enemy_visible,
+                               snapshot, wrap_deg)
+
+
+def rec(t, sid, team, x, alive=True, spotted=(), yaw=0.0, pitch=0.0, btn=0, hp=100):
+    return dict(tick=t, steamid=sid, team_num=team, X=float(x), Y=0.0, Z=0.0,
+                pitch=float(pitch), yaw=float(yaw), health=hp, is_alive=alive,
+                buttons=btn, approximate_spotted_by=list(spotted))
+
+
+def test_intersection():
+    team = {1, 2}
+    assert enemy_visible([2], team)
+    assert not enemy_visible([], team)
+    assert not enemy_visible([12], team)      # spotted only by its own side: not on our radar
+    assert enemy_visible(np.array([7, 1], dtype=np.uint64), team)
+    assert not enemy_visible(None, team)
+
+
+def test_wrap():
+    assert abs(wrap_deg(-170 - 170) - 20) < 1e-9
+    assert abs(wrap_deg(170 - (-170)) + 20) < 1e-9
+
+
+def test_snapshot_masks_hidden_and_keeps_targets():
+    rows = [rec(0, 1, 2, 0), rec(0, 2, 2, 1),
+            rec(0, 10, 3, 500, spotted=[2]),   # seen by teammate 2 -> visible
+            rec(0, 11, 3, 600, spotted=[]),    # unseen -> hidden
+            rec(0, 12, 3, 700, spotted=[13]),  # seen only by its own team -> hidden
+            rec(0, 13, 3, 800)]
+    obs, tgt = snapshot(rows, 1)
+    assert obs["enemy0_vis"] == 1 and obs["enemy0_X"] == 500
+    assert obs["enemy1_vis"] == 0 and obs["enemy1_X"] == 0
+    assert obs["enemy2_vis"] == 0 and obs["enemy2_X"] == 0
+    assert tgt["tgt_enemy1_X"] == 600 and tgt["tgt_enemy2_X"] == 700   # truth only in targets
+    assert not any(k.startswith("enemy") and k.endswith("health") for k in obs)
+    assert obs["enemies_alive"] == 4
+
+
+def test_end_to_end_chunk_and_action():
+    yaws = [170.0, 175.0, -170.0, -165.0]          # crosses the +-180 seam
+    rows = []
+    for t in range(4):
+        rows += [rec(t, 1, 2, t, yaw=yaws[t], pitch=t, btn=(1 << t)),
+                 rec(t, 10, 3, 900, spotted=[1] if t == 0 else [])]
+    res = build_transitions(pd.DataFrame(rows), chunk=2)
+    e = res[res["ego"] == 1].reset_index(drop=True)
+    assert list(e["tick"]) == [0]                      # kept ticks 0, 2 -> one step
+    assert int(e.loc[0, "act_buttons"]) == (1 | 2)     # OR over ticks 0 and 1
+    assert abs(e.loc[0, "act_dyaw"] - 20) < 1e-4       # 170 -> -170 wraps to +20
+    assert e.loc[0, "enemy0_vis"] == 1 and e.loc[0, "next_enemy0_vis"] == 0
+    assert e.loc[0, "next_enemy0_X"] == 0 and e.loc[0, "tgt_enemy0_X"] == 900
+    assert_no_leak(res)
+
+
+def test_leak_check_fires():
+    rows = [rec(t, 1, 2, 0) for t in range(3)] + [rec(t, 10, 3, 900) for t in range(3)]
+    res = build_transitions(pd.DataFrame(rows), chunk=1)
+    res.loc[0, "enemy0_X"] = 123.0                     # plant a leak
+    try:
+        assert_no_leak(res)
+    except AssertionError:
+        return
+    raise AssertionError("leak check did not fire")
+
+
+if __name__ == "__main__":
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            fn()
+            print("ok ", name)
+    print("ALL TESTS PASS")
