@@ -3,7 +3,8 @@ import numpy as np
 import pandas as pd
 
 from r3b_world_model import (MLP, TEST_ROUNDS, VAL_ROUNDS, add_history, features,
-                             history_cols, split_rounds, split_units, targets)
+                             history_cols, split_rounds, split_units, target_weights,
+                             targets, wmse)
 
 
 def _mse(m, x, y):
@@ -93,6 +94,33 @@ def test_many_demos_hold_out_whole_matches_deterministically():
         others = set(df["demo"][~sp[k]])
         assert not inside & others
     assert set(df["demo"][sp["test"]]) == set(df.iloc[::-1].reset_index(drop=True)["demo"][sp2["test"]])
+
+
+def test_enemy_position_scored_only_while_visible_both_steps():
+    df = pd.DataFrame({"enemy0_vis": [1.0, 1.0, 0.0, 0.0], "next_enemy0_vis": [1.0, 0.0, 1.0, 0.0],
+                       "enemy0_X": [5.0, 5.0, 0.0, 0.0], "ego_X": [0.0] * 4})
+    W = target_weights(df, ["enemy0_X", "ego_X", "enemy0_vis"])
+    assert list(W[:, 0]) == [1, 0, 0, 0]        # only visible -> visible is a real motion target
+    assert (W[:, 1:] == 1).all()                # everything else always scored
+
+
+def test_weighted_gradients_match_numerical():
+    m = MLP([4, 6, 3], seed=2)
+    m.W = [w.astype(np.float64) for w in m.W]
+    m.b = [b.astype(np.float64) + 0.1 for b in m.b]
+    rng = np.random.default_rng(1)
+    x, y = rng.standard_normal((7, 4)), rng.standard_normal((7, 3))
+    w = (rng.random((7, 3)) > 0.4).astype(np.float64)
+    _, gW, _ = m.grads(x, y, w)
+    def L():
+        return float(np.sum(w * (m.forward(x)[0] - y) ** 2) / w.sum())
+    for li in range(2):
+        old = m.W[li][1, 1]
+        m.W[li][1, 1] = old + 1e-6; lp = L()
+        m.W[li][1, 1] = old - 1e-6; lm = L()
+        m.W[li][1, 1] = old
+        assert abs((lp - lm) / 2e-6 - gW[li][1, 1]) < 1e-6
+    assert np.isnan(wmse(np.zeros((2, 1)), np.ones((2, 1)), np.zeros((2, 1)), [0]))
 
 
 if __name__ == "__main__":

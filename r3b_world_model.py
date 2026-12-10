@@ -17,9 +17,15 @@ Pre-declared protocol -- fixed before the first run, not tuned afterwards:
             test is generalisation to unseen matches. Normalisation: train only.
   sampling  --max-rows-per-demo keeps memory bounded: history is computed on each full
             map first, then rows are sampled (fixed seed per map).
-  headline  test MSE in units of each target's train std, over all targets except
-            ego_pitch / ego_yaw (given exactly by the action), as a ratio to
-            persistence (predict no change). Below 1.0 = beats persistence.
+  headline  (v2, after a measurement flaw was found -- see below) the MACRO mean over
+            target groups of each group's weighted-MSE ratio, excluding aim (given
+            exactly by the action). Below 1.0 = beats the baseline.
+  masking   (v2) hidden enemies are encoded as position 0, so an enemy appearing on
+            radar looked like a jump from 0 to its real coordinate. v1's pooled MSE was
+            96% that artifact (enemy Z jumps ~160x a normal change). v2 trains and
+            scores enemy position only while that enemy is visible at t AND t+1, with
+            its std taken from those rows; appearing/disappearing stays a separate
+            target (the vis flag). v1 per-group results were unaffected.
             Also reported per test round: one demo is only 20 rounds, so treat the
             first number as "the method runs", not the final figure.
   models    persistence; MLP on obs + history only; MLP on obs + history + action.
@@ -197,7 +203,9 @@ def group_of(c):
         return "ego status"
     if c.startswith("mate"):
         return "teammates"
-    return "enemies (masked obs)"
+    if re.match(r"enemy\d+_[XYZ]$", c):
+        return "enemy position (while visible)"
+    return "enemy visibility / count"
 
 
 # ---------------------------------------------------------------- model
@@ -220,10 +228,15 @@ class MLP(object):
             acts.append(h)
         return h, acts
 
-    def grads(self, x, y):
+    def grads(self, x, y, w=None):
         out, acts = self.forward(x)
-        g = 2.0 * (out - y) / (x.shape[0] * y.shape[1])
-        loss = float(np.mean((out - y) ** 2))
+        if w is None:
+            g = 2.0 * (out - y) / (x.shape[0] * y.shape[1])
+            loss = float(np.mean((out - y) ** 2))
+        else:
+            denom = max(float(w.sum()), 1.0)
+            g = 2.0 * (out - y) * w / denom
+            loss = float(np.sum(w * (out - y) ** 2) / denom)
         gW, gb = [None] * len(self.W), [None] * len(self.W)
         for i in reversed(range(len(self.W))):
             gW[i] = acts[i].T @ g
@@ -250,11 +263,59 @@ class Adam(object):
             p -= self.lr * (m / c1) / (np.sqrt(v / c2) + self.eps)
 
 
+def target_weights(df, tcols):
+    """1 where a target is scored. Enemy positions only while that enemy is visible at t
+    and t+1 (hidden enemies are encoded as 0, so appear/disappear would be a fake jump)."""
+    W = np.ones((len(df), len(tcols)), dtype=np.float32)
+    for k, c in enumerate(tcols):
+        m = re.match(r"enemy(\d+)_[XYZ]$", c)
+        if m:
+            j = m.group(1)
+            W[:, k] = ((df["enemy%s_vis" % j].to_numpy() > 0.5) &
+                       (df["next_enemy%s_vis" % j].to_numpy() > 0.5)).astype(np.float32)
+    return W
+
+
+def prepare_targets(df, groups, tr):
+    tall = [c for c in groups["obs"] if c != "ego_is_ct"]
+    Yraw, Wall = targets(df, tall), target_weights(df, tall)
+    sd = np.array([Yraw[tr & (Wall[:, k] > 0), k].std() if (Wall[tr, k] > 0).sum() > 1 else 0.0
+                   for k in range(len(tall))])
+    keep = sd > 1e-8
+    dropped = [c for c, k in zip(tall, keep) if not k]
+    tcols = [c for c, k in zip(tall, keep) if k]
+    sdk, W = sd[keep], Wall[:, keep]
+    Y = (np.nan_to_num(Yraw[:, keep] / sdk) * (W > 0)).astype(np.float32)
+    return tcols, sdk, Y, W, dropped
+
+
+def target_groups(tcols):
+    grp = sorted(set(group_of(c) for c in tcols))
+    gidx = {g: np.array([group_of(c) == g for c in tcols]) for g in grp}
+    return grp, gidx, [g for g in grp if not g.startswith("ego aim")]
+
+
+def wmse(pred, y, w, cols):
+    w = w[:, cols]
+    d = float(w.sum())
+    return float(np.sum(w * (pred[:, cols] - y[:, cols]) ** 2) / d) if d > 0 else float("nan")
+
+
+def make_val_fn(Y, W, va, gidx, hg):
+    Yv, Wv = Y[va], W[va]
+    z = np.zeros_like(Yv)
+    base = {g: wmse(z, Yv, Wv, gidx[g]) for g in hg}
+
+    def f(pred):
+        return float(np.nanmean([wmse(pred, Yv, Wv, gidx[g]) / base[g] for g in hg]))
+    return f
+
+
 def masked_mse(pred, y, cols):
     return float(np.mean((pred[:, cols] - y[:, cols]) ** 2))
 
 
-def train(Xtr, Ytr, Xva, Yva, head, args):
+def train(Xtr, Ytr, Wtr, Xva, val_fn, args):
     model = MLP([Xtr.shape[1], args.hidden, args.hidden, Ytr.shape[1]], args.seed)
     opt = Adam(model.W + model.b, args.lr)
     rng = np.random.default_rng(args.seed)
@@ -263,9 +324,9 @@ def train(Xtr, Ytr, Xva, Yva, head, args):
         idx = rng.permutation(len(Xtr))
         for s in range(0, len(idx), args.batch):
             j = idx[s:s + args.batch]
-            _, gW, gb = model.grads(Xtr[j], Ytr[j])
+            _, gW, gb = model.grads(Xtr[j], Ytr[j], Wtr[j])
             opt.step(gW + gb)
-        va = masked_mse(model.forward(Xva)[0], Yva, head)
+        va = val_fn(model.forward(Xva)[0])
         if va < best - 1e-5:
             best, bad = va, 0
             best_state = ([w.copy() for w in model.W], [b.copy() for b in model.b])
@@ -300,44 +361,43 @@ def main():
     sp, unit, unit_ids = split_units(df)
     tr, va, te = sp["train"], sp["val"], sp["test"]
 
-    tcols = [c for c in groups["obs"] if c != "ego_is_ct"]
-    Yraw = targets(df, tcols)
-    sd = Yraw[tr].std(0)
-    keep = sd > 1e-8
-    dropped = [c for c, k in zip(tcols, keep) if not k]
-    tcols = [c for c, k in zip(tcols, keep) if k]
-    Y = (Yraw[:, keep] / sd[keep]).astype(np.float32)
-    del Yraw
-    head = np.array([c not in AIM for c in tcols])
-    grp = sorted(set(group_of(c) for c in tcols))
-    gidx = {g: np.array([group_of(c) == g for c in tcols]) for g in grp}
+    tcols, sdk, Y, W, dropped = prepare_targets(df, groups, tr)
+    grp, gidx, hg = target_groups(tcols)
+    val_fn = make_val_fn(Y, W, va, gidx, hg)
     bits = button_bits(df.loc[tr, "act_buttons"])
 
-    zero = np.zeros_like(Y[te])
-    persist = masked_mse(zero, Y[te], head)
-    sdk = sd[keep]
-    vel = np.zeros_like(Y[te])
+    Yte, Wte = Y[te], W[te]
+    zero = np.zeros_like(Yte)
+    vel = np.zeros_like(Yte)
     hist_te = hist[te]
     for j, c in enumerate(tcols):
         if "hist_d_" + c in hist.columns:
             vel[:, j] = hist_te["hist_d_" + c].to_numpy(dtype=np.float32) / sdk[j]
-    cv = masked_mse(vel, Y[te], head)
-    gr = lambda pred, g: masked_mse(pred, Y[te], gidx[g]) / max(masked_mse(zero, Y[te], gidx[g]), 1e-12)
+
+    def ratios(pred, base, rows=None):
+        r = slice(None) if rows is None else rows
+        return {g: wmse(pred[r], Yte[r], Wte[r], gidx[g]) / wmse(base[r], Yte[r], Wte[r], gidx[g]) for g in grp}
+
+    def macro(d):
+        return float(np.nanmean([d[g] for g in hg]))
+
     u_te = unit_ids[te]
     units = sorted(set(u_te.tolist()))
-    res = {"protocol": {"split_unit": unit, "units": int(len(set(unit_ids.tolist()))),
+    cv_p = ratios(vel, zero)
+    res = {"protocol": {"version": 2, "metric": "macro mean over target groups (aim excluded) of weighted-MSE "
+                        "ratios; enemy position scored only while visible at t and t+1",
+                        "split_unit": unit, "units": int(len(set(unit_ids.tolist()))),
                         "maps": int(df["demo"].nunique()), "test_units": [str(u) for u in units],
                         "val_units": sorted(set(str(u) for u in unit_ids[va])), "step_ticks": step,
-                        "max_rows_per_demo": args.max_rows_per_demo,
+                        "max_rows_per_demo": args.max_rows_per_demo, "seed": args.seed,
                         "rows": {k: int(v.sum()) for k, v in sp.items()},
                         "targets": len(tcols), "dropped_constant_targets": dropped,
                         "button_bits_used": bits},
-           "persistence_test_mse": persist, "constant_velocity_test_mse": cv,
-           "constant_velocity_ratio_vs_persistence": cv / persist,
-           "constant_velocity_per_group_ratio": {g: gr(vel, g) for g in grp}, "models": {}}
+           "constant_velocity_vs_persistence": macro(cv_p),
+           "constant_velocity_per_group_vs_persistence": cv_p, "models": {}}
     print("rows  train %d | val %d | test %d  | split by %s: %d units, %d test (%d maps)"
           % (tr.sum(), va.sum(), te.sum(), unit, res["protocol"]["units"], len(units), df["demo"].nunique()))
-    print("%-26s -> test ratio vs persistence = %.3f" % ("constant velocity", cv / persist))
+    print("%-26s -> macro vs persistence = %.3f" % ("constant velocity", macro(cv_p)))
 
     runs = [("obs+history (no action)", False), ("obs+history+action", True)]
     runs = runs if args.only == "both" else [r for r in runs if r[1] == (args.only == "action")]
@@ -347,25 +407,19 @@ def main():
         sx[sx < 1e-6] = 1.0
         X = ((X - mu) / sx).astype(np.float32)
         t0 = time.time()
-        model, epochs, val_best = train(X[tr], Y[tr], X[va], Y[va], head, args)
+        model, epochs, val_best = train(X[tr], Y[tr], W[tr], X[va], val_fn, args)
         pred = model.forward(X[te])[0]
         del X
-        m_te = masked_mse(pred, Y[te], head)
-        per_unit, per_unit_cv = {}, {}
-        for u in units:
-            m = u_te == u
-            per_unit[str(u)] = masked_mse(pred[m], Y[te][m], head) / masked_mse(zero[m], Y[te][m], head)
-            per_unit_cv[str(u)] = masked_mse(pred[m], Y[te][m], head) / masked_mse(vel[m], Y[te][m], head)
-        res["models"][name] = {"features": len(names), "epochs": epochs, "val_mse": val_best,
-                               "test_mse": m_te, "ratio_vs_persistence": m_te / persist,
-                               "ratio_vs_constant_velocity": m_te / cv,
-                               "per_group_ratio": {g: gr(pred, g) for g in grp},
-                               "per_test_unit_ratio": per_unit,
-                               "per_test_unit_ratio_vs_constant_velocity": per_unit_cv,
+        vp, vc = ratios(pred, zero), ratios(pred, vel)
+        per_unit = {str(u): macro(ratios(pred, vel, u_te == u)) for u in units}
+        res["models"][name] = {"features": len(names), "epochs": epochs, "val_macro": val_best,
+                               "macro_vs_persistence": macro(vp), "macro_vs_constant_velocity": macro(vc),
+                               "per_group_vs_persistence": vp, "per_group_vs_constant_velocity": vc,
+                               "per_test_unit_macro_vs_constant_velocity": per_unit,
                                "train_seconds": round(time.time() - t0, 1)}
-        print("%-26s %3d feats %2d epochs %5.1fs -> vs persistence %.3f | vs const-vel %.3f"
-              % (name, len(names), epochs, time.time() - t0, m_te / persist, m_te / cv))
-        print("   per test %s vs const-vel: %s" % (unit, {k[:28]: round(v, 3) for k, v in per_unit_cv.items()}))
+        print("%-26s %3d feats %2d epochs %5.1fs -> macro vs persistence %.3f | vs const-vel %.3f"
+              % (name, len(names), epochs, time.time() - t0, macro(vp), macro(vc)))
+        print("   per test %s vs const-vel: %s" % (unit, {k[:28]: round(v, 3) for k, v in per_unit.items()}))
 
     out = args.out or (args.transitions[0].replace(".parquet", "") + ".r3b.json" if len(args.transitions) == 1
                        else os.path.join(os.path.dirname(args.transitions[0]), "r3b_multi.json"))
@@ -377,13 +431,14 @@ def main():
                 res["models"] = old["models"]
         except ValueError:
             pass
-    table = [("const-vel", res["constant_velocity_per_group_ratio"])] + \
-            [(n.split(" ")[0][:12] + ("+act" if "action" in n and "no" not in n else ""), d["per_group_ratio"])
-             for n, d in res["models"].items()]
+    cols = [("const-vel", cv_p)] + [("+act" if "no action" not in n else "no-act", d["per_group_vs_persistence"])
+                                   for n, d in res["models"].items()]
     print("\nper-group ratio vs persistence (< 1 is better):")
-    print("  %-38s" % "" + "".join("  %-14s" % h for h, _ in table))
+    print("  %-38s" % "" + "".join("  %-10s" % h for h, _ in cols))
     for g in grp:
-        print("  %-38s" % g + "".join("  %-14.3f" % d[g] for _, d in table))
+        print("  %-38s" % g + "".join("  %-10.3f" % d[g] for _, d in cols))
+    for n, d in res["models"].items():
+        print("  %s per group vs const-vel: %s" % (n, {g[:18]: round(v, 3) for g, v in d["per_group_vs_constant_velocity"].items()}))
     if dropped:
         print("constant targets dropped:", dropped)
     with open(out, "w") as f:
