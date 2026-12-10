@@ -2,8 +2,8 @@
 import numpy as np
 import pandas as pd
 
-from transition_writer import (assert_no_leak, build_transitions, enemy_visible,
-                               round_windows, snapshot, wrap_deg)
+from transition_writer import (assert_no_leak, build_transitions, column_groups, enemy_visible,
+                               model_inputs, round_windows, snapshot, wrap_deg)
 
 
 def rec(t, sid, team, x, alive=True, spotted=(), yaw=0.0, pitch=0.0, btn=0, hp=100):
@@ -92,10 +92,24 @@ def test_segmentation_never_crosses_rounds():
         inside = [w for w in windows if w[0] <= r["tick"] <= w[1]]
         assert len(inside) == 1 and r["next_tick"] <= inside[0][1]   # never spans a round end
     assert set(res.loc[res["round_idx"] == 1, "tick"]) == {2, 4, 6, 8, 10}
-    assert (res[(res["ego"] == 1) & (res["round_idx"] == 1)]["round_won"] == 1).all()
-    assert (res[(res["ego"] == 10) & (res["round_idx"] == 1)]["round_won"] == 0).all()
+    assert (res[(res["ego"] == 1) & (res["round_idx"] == 1)]["tgt_round_won"] == 1).all()
+    assert (res[(res["ego"] == 10) & (res["round_idx"] == 1)]["tgt_round_won"] == 0).all()
     last = res[(res["ego"] == 1) & (res["round_idx"] == 1)].sort_values("tick").iloc[-1]
-    assert last["terminal"] == 1 and last["ticks_to_end"] == 2
+    assert last["tgt_terminal"] == 1 and last["tgt_ticks_to_end"] == 2
+    assert_no_leak(res)
+    inputs = set(model_inputs(res.columns))
+    assert not any(c.startswith(("next_", "tgt_")) for c in inputs)
+    assert not inputs & {"tick", "next_tick", "ego", "ego_team", "round_idx"}
+    assert {"act_buttons", "act_dyaw", "act_dpitch", "ego_X", "enemy0_vis"} <= inputs
+
+
+def test_schema_rejects_unprefixed_future_labels_and_unknown_columns():
+    for bad in ("round_won", "ticks_to_end", "terminal", "round_reason", "mystery_col"):
+        try:
+            column_groups(["ego_X", "act_buttons", bad])
+        except AssertionError:
+            continue
+        raise AssertionError("schema accepted %r" % bad)
 
 
 if __name__ == "__main__":

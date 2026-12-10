@@ -26,6 +26,7 @@ unless --no-rounds is passed.
 Python 3.9 compatible; pandas/numpy; parquet via pyarrow (features available in 21+).
 """
 import argparse
+import json
 import os
 import sys
 
@@ -95,6 +96,39 @@ def snapshot(rows, ego_id):
 
 
 SIDE = {"T": 2, "CT": 3}
+
+# Column schema. Every output column must fall in exactly one group; anything else
+# fails the write. Only obs + act may ever be model inputs. next_* are world-model
+# targets; tgt_* are future-derived labels (true enemy state, round outcome, time
+# left) and must never be inputs.
+META_COLS = ["tick", "next_tick", "ego", "ego_team", "round_idx"]
+FUTURE_LABELS = ["round_won", "ticks_to_end", "terminal", "round_reason"]
+
+
+def column_groups(columns):
+    g = {"meta": [], "obs": [], "act": [], "next": [], "tgt": []}
+    for c in columns:
+        if c in META_COLS:
+            g["meta"].append(c)
+        elif c.startswith("tgt_"):
+            g["tgt"].append(c)
+        elif c.startswith("next_"):
+            g["next"].append(c)
+        elif c.startswith("act_"):
+            g["act"].append(c)
+        elif c in FUTURE_LABELS:
+            raise AssertionError("LEAK: future label %r must be named tgt_%s" % (c, c))
+        elif c.startswith(("ego_", "mate", "enemy", "enemies_")):
+            g["obs"].append(c)
+        else:
+            raise AssertionError("unclassified column %r: must be meta/obs/act/next/tgt" % c)
+    return g
+
+
+def model_inputs(columns):
+    """The ONLY columns a model may read as input: current obs + action."""
+    g = column_groups(columns)
+    return g["obs"] + g["act"]
 
 
 def round_windows(events):
@@ -167,9 +201,9 @@ def build_from(sub, ticks, kept, btn, chunk, windows=None, batch_size=20000):
             if w < 0 or t1 > w_end[w]:
                 continue                  # not live, or would cross the round end
             nxt = int(kept[i + 2]) if i + 2 < len(kept) else None
-            lab = {"round_idx": w + 1, "ticks_to_end": w_end[w] - t0,
-                   "terminal": float(nxt is None or nxt > w_end[w]),
-                   "round_reason": windows[w][3], "_win": windows[w][2]}
+            lab = {"round_idx": w + 1, "tgt_ticks_to_end": w_end[w] - t0,
+                   "tgt_terminal": float(nxt is None or nxt > w_end[w]),
+                   "tgt_round_reason": windows[w][3], "_win": windows[w][2]}
         rows0, rows1 = by_tick[t0], by_tick[t1]
         for ego in rows0:
             if not bool(ego["is_alive"]):
@@ -190,7 +224,7 @@ def build_from(sub, ticks, kept, btn, chunk, windows=None, batch_size=20000):
             row.update(tgt1)
             if lab is not None:
                 row.update({k: v for k, v in lab.items() if k != "_win"})
-                row["round_won"] = float(int(ego["team_num"]) == lab["_win"])
+                row["tgt_round_won"] = float(int(ego["team_num"]) == lab["_win"])
             batch.append(row)
             if len(batch) >= batch_size:
                 frames.append(_to_frame(batch))
@@ -209,7 +243,15 @@ def build_transitions(df, chunk, windows=None):
 
 
 def assert_no_leak(res):
-    """Hard check: a hidden enemy must carry no position in obs or next-obs."""
+    """Hard checks: (1) every column is in the schema and no future label is
+    unprefixed; (2) model inputs contain no next_/tgt_/meta columns; (3) a hidden
+    enemy carries no position in obs or next-obs."""
+    groups = column_groups(res.columns)
+    bad_in = [c for c in model_inputs(res.columns) if c.startswith(("next_", "tgt_")) or c in META_COLS]
+    if bad_in:
+        raise AssertionError("LEAK: non-input columns in model inputs: %s" % bad_in)
+    if not groups["obs"] or not groups["act"]:
+        raise AssertionError("schema: no obs or act columns found")
     for prefix in ("", "next_"):
         for j in range(N_ENEMIES):
             hidden = res[prefix + "enemy%d_vis" % j] == 0
@@ -261,16 +303,25 @@ def main():
         sys.exit("no transitions produced")
     assert_no_leak(res)
     out = args.out or args.ticks.replace(".parquet", "") + ".transitions.parquet"
-    res.to_parquet(out, index=False)
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    table = pa.Table.from_pandas(res, preserve_index=False)
+    meta = dict(table.schema.metadata or {})
+    meta[b"qrius.column_groups"] = json.dumps(column_groups(res.columns)).encode()
+    meta[b"qrius.model_inputs"] = json.dumps(model_inputs(res.columns)).encode()
+    pq.write_table(table.replace_schema_metadata(meta), out)
     vis = [float(res["enemy%d_vis" % j].mean()) for j in range(N_ENEMIES)]
     print("wrote %s: %d transitions, %d egos, %d steps, %d cols"
           % (out, len(res), res["ego"].nunique(), res["tick"].nunique(), res.shape[1]))
     print("enemy visible rate per slot:", ["%.4f" % v for v in vis])
     print("leak check: PASS")
     if windows:
-        by_side = res.groupby("ego_team")["round_won"].mean().round(3).to_dict()
+        by_side = res.groupby("ego_team")["tgt_round_won"].mean().round(3).to_dict()
         print("rounds: %d live windows, %d used | round_won rate by side %s | terminal steps %d"
-              % (len(windows), res["round_idx"].nunique(), by_side, int(res["terminal"].sum())))
+              % (len(windows), res["round_idx"].nunique(), by_side, int(res["tgt_terminal"].sum())))
+    g = column_groups(res.columns)
+    print("schema: %s | model inputs = obs + act = %d cols" % (
+          {k: len(v) for k, v in g.items()}, len(model_inputs(res.columns))))
 
 
 if __name__ == "__main__":
