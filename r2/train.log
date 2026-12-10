@@ -1,0 +1,912 @@
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA A40" (44 GiB, sm_86, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module jepa_dojo.pusht_pro.warp_sim 26b56ca load on device 'cpu' took 81775.27 ms  (compiled)
+{'seed': 0, 'episodes': 2000, 'length': 200, 'sizes': {'25k': 125, '100k': 500, '400k': 2000}, 'explorer': 'curious', 'poke': 0.75, 'mu': 0.3, 'control_hz': 10, 'stats': {'25k': {'contact': 0.606, 'moved_block': 1.0, 'block_path_px_median': 418, 'turn_deg_median': 227, 'pose_cells_of_512': 417}, '100k': {'contact': 0.593, 'moved_block': 1.0, 'block_path_px_median': 429, 'turn_deg_median': 227, 'pose_cells_of_512': 447}, '400k': {'contact': 0.587, 'moved_block': 1.0, 'block_path_px_median': 431, 'turn_deg_median': 223, 'pose_cells_of_512': 448}}, 'elapsed_s': 86.8, 'digest': '8d3a37dad7a5'}
+matches the reference play data
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA A40" (44 GiB, sm_86, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module jepa_dojo.pusht_pro.render_fast d51cde3 load on device 'cuda:0' took 3329.40 ms  (compiled)
+encoder: step 1000 loss 0.20593 78 s
+encoder: step 2000 loss 0.38303 128 s
+encoder: step 3000 loss 0.67580 178 s
+encoder: step 4000 loss 0.87186 228 s
+encoder: step 5000 loss 1.27235 278 s
+encoder: step 6000 loss 0.89147 328 s
+encoder: step 7000 loss 2.09225 379 s
+encoder: step 8000 loss 1.64660 429 s
+encoder: step 9000 loss 3.09634 479 s
+encoder: step 10000 loss 3.79436 529 s
+encoder: step 11000 loss 2.59213 579 s
+encoder: step 12000 loss 4.02349 629 s
+encoder: step 13000 loss 4.36194 680 s
+encoder: step 14000 loss 5.39622 730 s
+encoder: step 15000 loss 3.86295 780 s
+encoder: step 16000 loss 2.39449 830 s
+encoder: step 17000 loss 3.60658 880 s
+encoder: step 18000 loss 3.40257 930 s
+encoder: step 19000 loss 3.62342 980 s
+encoder: step 20000 loss 2.56236 1030 s
+encoder: step 21000 loss 4.21829 1081 s
+encoder: step 22000 loss 4.24837 1131 s
+encoder: step 23000 loss 5.30918 1181 s
+encoder: step 24000 loss 2.95197 1231 s
+encoder: step 25000 loss 5.04534 1281 s
+encoder: step 26000 loss 4.64600 1331 s
+encoder: step 27000 loss 6.33928 1381 s
+encoder: step 28000 loss 5.28620 1432 s
+encoder: step 29000 loss 6.52643 1482 s
+encoder: step 30000 loss 3.88239 1532 s
+encoder: step 31000 loss 4.35322 1582 s
+encoder: step 32000 loss 5.60013 1632 s
+encoder: step 33000 loss 4.02302 1682 s
+encoder: step 34000 loss 4.08250 1732 s
+encoder: step 35000 loss 3.96918 1782 s
+encoder: step 36000 loss 6.34480 1832 s
+encoder: step 37000 loss 6.08699 1883 s
+encoder: step 38000 loss 4.00364 1933 s
+encoder: step 39000 loss 5.47300 1983 s
+encoder: step 40000 loss 6.01927 2033 s
+encoder: step 41000 loss 5.17297 2083 s
+encoder: step 42000 loss 4.21077 2133 s
+encoder: step 43000 loss 4.17670 2183 s
+encoder: step 44000 loss 6.36460 2233 s
+encoder: step 45000 loss 6.37297 2283 s
+encoder: step 46000 loss 6.70000 2333 s
+encoder: step 47000 loss 4.61981 2384 s
+encoder: step 48000 loss 8.34831 2434 s
+encoder: step 49000 loss 4.48687 2484 s
+encoder: step 50000 loss 7.28961 2534 s
+encoder: step 51000 loss 6.06972 2584 s
+encoder: step 52000 loss 5.33024 2634 s
+encoder: step 53000 loss 5.99357 2684 s
+encoder: step 54000 loss 4.58531 2735 s
+encoder: step 55000 loss 5.68140 2785 s
+encoder: step 56000 loss 5.35912 2835 s
+encoder: step 57000 loss 6.55501 2885 s
+encoder: step 58000 loss 5.04969 2935 s
+encoder: step 59000 loss 8.31281 2985 s
+encoder: step 60000 loss 9.40919 3036 s
+encoder: step 61000 loss 5.10401 3086 s
+encoder: step 62000 loss 4.48913 3136 s
+encoder: step 63000 loss 8.15338 3186 s
+encoder: step 64000 loss 4.70847 3236 s
+encoder: step 65000 loss 8.93852 3286 s
+encoder: step 66000 loss 4.56882 3336 s
+encoder: step 67000 loss 8.94882 3387 s
+encoder: step 68000 loss 4.45959 3437 s
+encoder: step 69000 loss 4.76359 3487 s
+encoder: step 70000 loss 5.77550 3537 s
+encoder: step 71000 loss 6.86785 3587 s
+encoder: step 72000 loss 7.06922 3637 s
+encoder: step 73000 loss 4.03384 3688 s
+encoder: step 74000 loss 9.43133 3738 s
+encoder: step 75000 loss 6.31165 3788 s
+encoder: step 76000 loss 4.96140 3838 s
+encoder: step 77000 loss 7.86013 3888 s
+encoder: step 78000 loss 6.13011 3938 s
+encoder: step 79000 loss 4.85678 3989 s
+encoder: step 80000 loss 5.44134 4039 s
+encoder: step 81000 loss 8.84942 4089 s
+encoder: step 82000 loss 3.99165 4139 s
+encoder: step 83000 loss 3.92316 4189 s
+encoder: step 84000 loss 5.69448 4239 s
+encoder: step 85000 loss 7.36212 4289 s
+encoder: step 86000 loss 7.79215 4339 s
+encoder: step 87000 loss 3.81653 4389 s
+encoder: step 88000 loss 4.61613 4439 s
+encoder: step 89000 loss 9.18348 4490 s
+encoder: step 90000 loss 3.94945 4540 s
+encoder: step 91000 loss 4.77875 4590 s
+encoder: step 92000 loss 5.51382 4640 s
+encoder: step 93000 loss 6.53584 4690 s
+encoder: step 94000 loss 8.37018 4740 s
+encoder: step 95000 loss 6.02522 4790 s
+encoder: step 96000 loss 5.65729 4840 s
+encoder: step 97000 loss 8.56812 4890 s
+encoder: step 98000 loss 5.90643 4940 s
+encoder: step 99000 loss 5.96681 4990 s
+encoder: step 100000 loss 6.92155 5040 s
+encoder: step 101000 loss 5.69032 5091 s
+encoder: step 102000 loss 6.66223 5141 s
+encoder: step 103000 loss 5.29199 5191 s
+encoder: step 104000 loss 5.20839 5241 s
+encoder: step 105000 loss 6.53338 5291 s
+encoder: step 106000 loss 8.38875 5341 s
+encoder: step 107000 loss 7.90979 5391 s
+encoder: step 108000 loss 9.82501 5441 s
+encoder: step 109000 loss 5.51455 5491 s
+encoder: step 110000 loss 5.71999 5541 s
+encoder: step 111000 loss 3.73889 5591 s
+encoder: step 112000 loss 8.85033 5642 s
+encoder: step 113000 loss 4.64075 5692 s
+encoder: step 114000 loss 6.27876 5742 s
+encoder: step 115000 loss 10.86593 5792 s
+encoder: step 116000 loss 4.01987 5842 s
+encoder: step 117000 loss 8.95557 5892 s
+encoder: step 118000 loss 6.60858 5942 s
+encoder: step 119000 loss 6.50834 5992 s
+encoder: step 120000 loss 9.29122 6042 s
+encoder: step 121000 loss 4.31944 6092 s
+encoder: step 122000 loss 3.67834 6142 s
+encoder: step 123000 loss 4.67702 6192 s
+encoder: step 124000 loss 7.77281 6242 s
+encoder: step 125000 loss 5.96093 6292 s
+encoder: step 126000 loss 7.08329 6343 s
+encoder: step 127000 loss 8.41037 6393 s
+encoder: step 128000 loss 5.05705 6443 s
+encoder: step 129000 loss 4.24429 6493 s
+encoder: step 130000 loss 5.14723 6543 s
+encoder: step 131000 loss 6.23847 6593 s
+encoder: step 132000 loss 4.48740 6643 s
+encoder: step 133000 loss 6.40879 6693 s
+encoder: step 134000 loss 4.05425 6743 s
+encoder: step 135000 loss 5.16536 6793 s
+encoder: step 136000 loss 4.06543 6843 s
+encoder: step 137000 loss 6.60983 6893 s
+encoder: step 138000 loss 6.66452 6943 s
+encoder: step 139000 loss 3.00933 6993 s
+encoder: step 140000 loss 4.41062 7043 s
+encoder: step 141000 loss 6.47498 7094 s
+encoder: step 142000 loss 11.26863 7144 s
+encoder: step 143000 loss 4.82167 7194 s
+encoder: step 144000 loss 3.81246 7244 s
+encoder: step 145000 loss 6.03808 7294 s
+encoder: step 146000 loss 5.18566 7344 s
+encoder: step 147000 loss 7.06551 7394 s
+encoder: step 148000 loss 10.13161 7444 s
+encoder: step 149000 loss 10.84451 7494 s
+encoder: step 150000 loss 6.41016 7544 s
+encoder: step 151000 loss 3.32513 7594 s
+encoder: step 152000 loss 5.25411 7644 s
+encoder: step 153000 loss 5.12319 7694 s
+encoder: step 154000 loss 6.94565 7744 s
+encoder: step 155000 loss 6.84199 7794 s
+encoder: step 156000 loss 4.02672 7845 s
+encoder: step 157000 loss 3.84351 7895 s
+encoder: step 158000 loss 7.48990 7945 s
+encoder: step 159000 loss 6.81630 7995 s
+encoder: step 160000 loss 6.34194 8045 s
+encoder: step 161000 loss 5.92371 8095 s
+encoder: step 162000 loss 5.80928 8145 s
+encoder: step 163000 loss 4.94503 8195 s
+encoder: step 164000 loss 7.03854 8245 s
+encoder: step 165000 loss 5.60410 8295 s
+encoder: step 166000 loss 4.93308 8345 s
+encoder: step 167000 loss 5.23012 8395 s
+encoder: step 168000 loss 5.77915 8445 s
+encoder: step 169000 loss 3.98178 8495 s
+encoder: step 170000 loss 5.19090 8545 s
+encoder: step 171000 loss 5.77994 8595 s
+encoder: step 172000 loss 3.69382 8645 s
+encoder: step 173000 loss 4.50141 8695 s
+encoder: step 174000 loss 5.90192 8746 s
+encoder: step 175000 loss 6.31693 8796 s
+encoder: step 176000 loss 4.33313 8846 s
+encoder: step 177000 loss 4.86244 8896 s
+encoder: step 178000 loss 3.92127 8946 s
+encoder: step 179000 loss 5.61843 8996 s
+encoder: step 180000 loss 4.47169 9046 s
+encoder: step 181000 loss 8.37270 9096 s
+encoder: step 182000 loss 9.19966 9146 s
+encoder: step 183000 loss 8.25534 9196 s
+encoder: step 184000 loss 6.78718 9246 s
+encoder: step 185000 loss 4.65715 9296 s
+encoder: step 186000 loss 7.91373 9346 s
+encoder: step 187000 loss 6.55626 9396 s
+encoder: step 188000 loss 3.62008 9446 s
+encoder: step 189000 loss 4.43066 9496 s
+encoder: step 190000 loss 8.22166 9546 s
+encoder: step 191000 loss 7.36412 9596 s
+encoder: step 192000 loss 3.66286 9646 s
+encoder: step 193000 loss 5.13949 9696 s
+encoder: step 194000 loss 6.00951 9746 s
+encoder: step 195000 loss 7.60555 9796 s
+encoder: step 196000 loss 6.53696 9846 s
+encoder: step 197000 loss 9.55768 9896 s
+encoder: step 198000 loss 3.77863 9946 s
+encoder: step 199000 loss 6.04863 9996 s
+encoder: step 200000 loss 4.79286 10046 s
+encoder: step 201000 loss 5.20908 10097 s
+encoder: step 202000 loss 4.79740 10147 s
+encoder: step 203000 loss 5.62409 10197 s
+encoder: step 204000 loss 5.00444 10247 s
+encoder: step 205000 loss 5.79073 10297 s
+encoder: step 206000 loss 4.25319 10347 s
+encoder: step 207000 loss 6.65100 10397 s
+encoder: step 208000 loss 5.44105 10447 s
+encoder: step 209000 loss 7.08186 10497 s
+encoder: step 210000 loss 4.01071 10547 s
+encoder: step 211000 loss 4.55719 10597 s
+encoder: step 212000 loss 5.23677 10647 s
+encoder: step 213000 loss 6.60712 10697 s
+encoder: step 214000 loss 6.99716 10747 s
+encoder: step 215000 loss 5.84038 10797 s
+encoder: step 216000 loss 6.26010 10847 s
+encoder: step 217000 loss 8.38548 10897 s
+encoder: step 218000 loss 5.12195 10947 s
+encoder: step 219000 loss 12.10200 10998 s
+encoder: step 220000 loss 8.63781 11048 s
+encoder: step 221000 loss 8.75919 11098 s
+encoder: step 222000 loss 4.75336 11148 s
+encoder: step 223000 loss 9.22308 11198 s
+encoder: step 224000 loss 10.94363 11248 s
+encoder: step 225000 loss 6.37878 11298 s
+encoder: step 226000 loss 5.66173 11348 s
+encoder: step 227000 loss 3.20963 11398 s
+encoder: step 228000 loss 6.11052 11448 s
+encoder: step 229000 loss 5.13069 11498 s
+encoder: step 230000 loss 7.19639 11548 s
+encoder: step 231000 loss 6.21123 11599 s
+encoder: step 232000 loss 4.91061 11649 s
+encoder: step 233000 loss 4.63730 11699 s
+encoder: step 234000 loss 4.23442 11749 s
+encoder: step 235000 loss 5.74494 11799 s
+encoder: step 236000 loss 4.09718 11849 s
+encoder: step 237000 loss 10.10621 11899 s
+encoder: step 238000 loss 5.75855 11949 s
+encoder: step 239000 loss 7.11607 11999 s
+encoder: step 240000 loss 5.13977 12049 s
+encoder: step 241000 loss 5.24446 12099 s
+encoder: step 242000 loss 5.35404 12149 s
+encoder: step 243000 loss 8.84948 12199 s
+encoder: step 244000 loss 6.74736 12249 s
+encoder: step 245000 loss 3.71697 12299 s
+encoder: step 246000 loss 6.80183 12349 s
+encoder: step 247000 loss 3.44297 12399 s
+encoder: step 248000 loss 5.45678 12449 s
+encoder: step 249000 loss 8.63615 12499 s
+encoder: step 250000 loss 6.87354 12549 s
+encoder: step 251000 loss 7.72641 12600 s
+encoder: step 252000 loss 9.13563 12650 s
+encoder: step 253000 loss 8.32671 12700 s
+encoder: step 254000 loss 5.86342 12750 s
+encoder: step 255000 loss 3.00984 12800 s
+encoder: step 256000 loss 10.61551 12850 s
+encoder: step 257000 loss 6.91353 12900 s
+encoder: step 258000 loss 7.78046 12950 s
+encoder: step 259000 loss 5.32578 13000 s
+encoder: step 260000 loss 6.56219 13050 s
+encoder: step 261000 loss 5.97562 13100 s
+encoder: step 262000 loss 8.69751 13150 s
+encoder: step 263000 loss 5.67040 13200 s
+encoder: step 264000 loss 6.14217 13250 s
+encoder: step 265000 loss 5.71917 13300 s
+encoder: step 266000 loss 4.63137 13350 s
+encoder: step 267000 loss 8.22021 13400 s
+encoder: step 268000 loss 4.09734 13450 s
+encoder: step 269000 loss 4.84488 13500 s
+encoder: step 270000 loss 6.70103 13550 s
+encoder: step 271000 loss 3.69454 13600 s
+encoder: step 272000 loss 4.95309 13650 s
+encoder: step 273000 loss 4.76356 13700 s
+encoder: step 274000 loss 6.05513 13750 s
+encoder: step 275000 loss 7.03039 13800 s
+encoder: step 276000 loss 7.33128 13850 s
+encoder: step 277000 loss 4.23257 13900 s
+encoder: step 278000 loss 5.39044 13950 s
+encoder: step 279000 loss 4.88405 14000 s
+encoder: step 280000 loss 4.37765 14050 s
+encoder: step 281000 loss 4.21712 14100 s
+encoder: step 282000 loss 4.39076 14150 s
+encoder: step 283000 loss 5.32675 14200 s
+encoder: step 284000 loss 5.63737 14250 s
+encoder: step 285000 loss 10.90336 14300 s
+encoder: step 286000 loss 7.79766 14350 s
+encoder: step 287000 loss 4.88104 14400 s
+encoder: step 288000 loss 4.76781 14450 s
+encoder: step 289000 loss 4.74393 14500 s
+encoder: step 290000 loss 4.81189 14550 s
+encoder: step 291000 loss 6.83267 14600 s
+encoder: step 292000 loss 6.71612 14650 s
+encoder: step 293000 loss 4.99722 14700 s
+encoder: step 294000 loss 4.01502 14750 s
+encoder: step 295000 loss 5.69310 14800 s
+encoder: step 296000 loss 6.53644 14850 s
+encoder: step 297000 loss 5.35245 14900 s
+encoder: step 298000 loss 4.70653 14950 s
+encoder: step 299000 loss 5.68910 15001 s
+encoder: step 300000 loss 7.90512 15051 s
+encoder: step 301000 loss 4.91449 15101 s
+encoder: step 302000 loss 9.06266 15151 s
+encoder: step 303000 loss 6.77504 15201 s
+encoder: step 304000 loss 6.66149 15251 s
+encoder: step 305000 loss 5.03194 15301 s
+encoder: step 306000 loss 4.48255 15351 s
+encoder: step 307000 loss 6.13696 15401 s
+encoder: step 308000 loss 7.30029 15451 s
+encoder: step 309000 loss 7.64660 15502 s
+encoder: step 310000 loss 9.46498 15552 s
+encoder: step 311000 loss 4.55401 15602 s
+encoder: step 312000 loss 4.27140 15652 s
+encoder: step 313000 loss 4.96526 15702 s
+encoder: step 314000 loss 4.25216 15752 s
+encoder: step 315000 loss 6.29896 15802 s
+encoder: step 316000 loss 8.82244 15852 s
+encoder: step 317000 loss 4.20901 15902 s
+encoder: step 318000 loss 7.06440 15952 s
+encoder: step 319000 loss 5.02522 16002 s
+encoder: step 320000 loss 6.82386 16052 s
+encoder: step 321000 loss 5.87186 16102 s
+encoder: step 322000 loss 3.38765 16152 s
+encoder: step 323000 loss 6.37436 16202 s
+encoder: step 324000 loss 7.50098 16252 s
+encoder: step 325000 loss 5.18814 16302 s
+encoder: step 326000 loss 6.60708 16352 s
+encoder: step 327000 loss 8.19600 16402 s
+encoder: step 328000 loss 10.18555 16452 s
+encoder: step 329000 loss 6.36510 16502 s
+encoder: step 330000 loss 8.18831 16552 s
+encoder: step 331000 loss 4.92105 16602 s
+encoder: step 332000 loss 6.41412 16652 s
+encoder: step 333000 loss 5.01312 16702 s
+encoder: step 334000 loss 4.84110 16752 s
+encoder: step 335000 loss 3.99798 16802 s
+encoder: step 336000 loss 4.45495 16852 s
+encoder: step 337000 loss 5.33743 16902 s
+encoder: step 338000 loss 8.07799 16952 s
+encoder: step 339000 loss 6.11290 17002 s
+encoder: step 340000 loss 4.79322 17052 s
+encoder: step 341000 loss 8.26577 17102 s
+encoder: step 342000 loss 5.18437 17152 s
+encoder: step 343000 loss 3.29006 17202 s
+encoder: step 344000 loss 5.91896 17252 s
+encoder: step 345000 loss 4.71599 17302 s
+encoder: step 346000 loss 7.14394 17352 s
+encoder: step 347000 loss 4.16435 17402 s
+encoder: step 348000 loss 4.86905 17452 s
+encoder: step 349000 loss 3.70835 17502 s
+encoder: step 350000 loss 8.77992 17552 s
+encoder: step 351000 loss 7.83953 17602 s
+encoder: step 352000 loss 10.44661 17652 s
+encoder: step 353000 loss 8.48691 17702 s
+encoder: step 354000 loss 6.13489 17752 s
+encoder: step 355000 loss 3.41384 17802 s
+encoder: step 356000 loss 3.68380 17852 s
+encoder: step 357000 loss 4.17156 17902 s
+encoder: step 358000 loss 4.88854 17952 s
+encoder: step 359000 loss 4.44319 18002 s
+encoder: step 360000 loss 4.61545 18052 s
+encoder: step 361000 loss 7.23170 18102 s
+encoder: step 362000 loss 14.26989 18152 s
+encoder: step 363000 loss 7.78834 18202 s
+encoder: step 364000 loss 5.91738 18252 s
+encoder: step 365000 loss 7.32487 18302 s
+encoder: step 366000 loss 5.32520 18352 s
+encoder: step 367000 loss 5.50924 18402 s
+encoder: step 368000 loss 8.66947 18452 s
+encoder: step 369000 loss 5.81086 18502 s
+encoder: step 370000 loss 6.19683 18552 s
+encoder: step 371000 loss 5.26420 18602 s
+encoder: step 372000 loss 4.77354 18652 s
+encoder: step 373000 loss 4.38690 18702 s
+encoder: step 374000 loss 6.62011 18752 s
+encoder: step 375000 loss 4.08489 18802 s
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA A40" (44 GiB, sm_86, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module jepa_dojo.pusht_pro.render_fast d51cde3 load on device 'cuda:0' took 1.39 ms  (cached)
+value_phi: step 10000 loss 2.20819
+value_phi: step 20000 loss 3.28379
+value_phi: step 30000 loss 4.72362
+value_phi: step 40000 loss 4.13128
+value_phi: step 50000 loss 3.98583
+value_phi: step 60000 loss 7.50630
+value_phi: step 70000 loss 5.04763
+value_phi: step 80000 loss 5.41538
+value_phi: step 90000 loss 6.46806
+value_phi: step 100000 loss 5.34126
+value_phi: step 110000 loss 5.63676
+value_phi: step 120000 loss 6.12338
+value_phi: step 130000 loss 4.56005
+value_phi: step 140000 loss 5.15113
+value_phi: step 150000 loss 4.78093
+value_phi: step 160000 loss 7.23035
+value_phi: step 170000 loss 4.65691
+value_phi: step 180000 loss 4.68168
+value_phi: step 190000 loss 3.84904
+value_phi: step 200000 loss 3.77627
+value_phi: step 210000 loss 6.76427
+value_phi: step 220000 loss 4.47082
+value_phi: step 230000 loss 4.64468
+value_phi: step 240000 loss 4.12626
+value_phi: step 250000 loss 4.84039
+value_phi: step 260000 loss 4.94056
+value_phi: step 270000 loss 4.74923
+value_phi: step 280000 loss 5.42600
+value_phi: step 290000 loss 6.67849
+value_phi: step 300000 loss 4.42665
+value_phi: step 310000 loss 4.23037
+value_phi: step 320000 loss 5.10294
+value_phi: step 330000 loss 4.68619
+value_phi: step 340000 loss 5.05161
+value_phi: step 350000 loss 5.12724
+value_phi: step 360000 loss 3.67728
+value_phi: step 370000 loss 4.32050
+value_phi: step 380000 loss 4.65897
+value_phi: step 390000 loss 4.96721
+value_phi: step 400000 loss 4.07243
+value_phi: step 410000 loss 4.08569
+value_phi: step 420000 loss 4.30627
+value_phi: step 430000 loss 4.40600
+value_phi: step 440000 loss 3.60240
+value_phi: step 450000 loss 4.21833
+value_phi: step 460000 loss 3.96523
+value_phi: step 470000 loss 4.79422
+value_phi: step 480000 loss 4.38432
+value_phi: step 490000 loss 4.97535
+value_phi: step 500000 loss 6.27064
+value_phi: step 510000 loss 3.89422
+value_phi: step 520000 loss 5.04872
+value_phi: step 530000 loss 4.05073
+value_phi: step 540000 loss 5.71956
+value_phi: step 550000 loss 4.77856
+value_phi: step 560000 loss 5.13118
+value_phi: step 570000 loss 4.39350
+value_phi: step 580000 loss 4.45779
+value_phi: step 590000 loss 3.80313
+value_phi: step 600000 loss 5.62300
+value_phi: step 610000 loss 4.78524
+value_phi: step 620000 loss 4.09395
+value_phi: step 630000 loss 5.81559
+value_phi: step 640000 loss 4.95786
+value_phi: step 650000 loss 4.63007
+value_phi: step 660000 loss 4.94441
+value_phi: step 670000 loss 4.61000
+value_phi: step 680000 loss 3.80465
+value_phi: step 690000 loss 3.94502
+value_phi: step 700000 loss 3.57983
+value_phi: step 710000 loss 3.95209
+value_phi: step 720000 loss 5.24932
+value_phi: step 730000 loss 6.86852
+value_phi: step 740000 loss 5.34749
+value_phi: step 750000 loss 5.40765
+value_phi: step 760000 loss 4.06092
+value_phi: step 770000 loss 4.35839
+value_phi: step 780000 loss 4.95156
+value_phi: step 790000 loss 4.26333
+value_phi: step 800000 loss 4.43453
+value_phi: step 810000 loss 4.45889
+value_phi: step 820000 loss 4.49384
+value_phi: step 830000 loss 3.56807
+value_phi: step 840000 loss 5.01137
+value_phi: step 850000 loss 3.47715
+value_phi: step 860000 loss 4.53681
+value_phi: step 870000 loss 4.25845
+value_phi: step 880000 loss 3.67340
+value_phi: step 890000 loss 4.13621
+value_phi: step 900000 loss 3.64888
+value_phi: step 910000 loss 7.37613
+value_phi: step 920000 loss 4.18789
+value_phi: step 930000 loss 4.81603
+value_phi: step 940000 loss 5.35651
+value_phi: step 950000 loss 4.88129
+value_phi: step 960000 loss 3.38582
+value_phi: step 970000 loss 4.61321
+value_phi: step 980000 loss 3.85649
+value_phi: step 990000 loss 4.30126
+value_phi: step 1000000 loss 6.03936
+proposer: step 1000 loss 0.05006
+proposer: step 2000 loss 0.04492
+proposer: step 3000 loss 0.03571
+proposer: step 4000 loss 0.03790
+proposer: step 5000 loss 0.03487
+proposer: step 6000 loss 0.03171
+proposer: step 7000 loss 0.02765
+proposer: step 8000 loss 0.02855
+proposer: step 9000 loss 0.02682
+proposer: step 10000 loss 0.02404
+proposer: step 11000 loss 0.02537
+proposer: step 12000 loss 0.02074
+proposer: step 13000 loss 0.02292
+proposer: step 14000 loss 0.02468
+proposer: step 15000 loss 0.02698
+proposer: step 16000 loss 0.02241
+proposer: step 17000 loss 0.02462
+proposer: step 18000 loss 0.02031
+proposer: step 19000 loss 0.02045
+proposer: step 20000 loss 0.02290
+proposer: step 21000 loss 0.02125
+proposer: step 22000 loss 0.01998
+proposer: step 23000 loss 0.01872
+proposer: step 24000 loss 0.02221
+proposer: step 25000 loss 0.02034
+proposer: step 26000 loss 0.01934
+proposer: step 27000 loss 0.01799
+proposer: step 28000 loss 0.02179
+proposer: step 29000 loss 0.01898
+proposer: step 30000 loss 0.02041
+proposer: step 31000 loss 0.02232
+proposer: step 32000 loss 0.01715
+proposer: step 33000 loss 0.01693
+proposer: step 34000 loss 0.01514
+proposer: step 35000 loss 0.01747
+proposer: step 36000 loss 0.01712
+proposer: step 37000 loss 0.01681
+proposer: step 38000 loss 0.01888
+proposer: step 39000 loss 0.01672
+proposer: step 40000 loss 0.01513
+proposer: step 41000 loss 0.01576
+proposer: step 42000 loss 0.01439
+proposer: step 43000 loss 0.01707
+proposer: step 44000 loss 0.01626
+proposer: step 45000 loss 0.01734
+proposer: step 46000 loss 0.01650
+proposer: step 47000 loss 0.01511
+proposer: step 48000 loss 0.01522
+proposer: step 49000 loss 0.01547
+proposer: step 50000 loss 0.01327
+proposer: step 51000 loss 0.01487
+proposer: step 52000 loss 0.01702
+proposer: step 53000 loss 0.01376
+proposer: step 54000 loss 0.01653
+proposer: step 55000 loss 0.01696
+proposer: step 56000 loss 0.01512
+proposer: step 57000 loss 0.01350
+proposer: step 58000 loss 0.01581
+proposer: step 59000 loss 0.01389
+proposer: step 60000 loss 0.01385
+proposer: step 61000 loss 0.01658
+proposer: step 62000 loss 0.01437
+proposer: step 63000 loss 0.01271
+proposer: step 64000 loss 0.01309
+proposer: step 65000 loss 0.01362
+proposer: step 66000 loss 0.01385
+proposer: step 67000 loss 0.01590
+proposer: step 68000 loss 0.01320
+proposer: step 69000 loss 0.01410
+proposer: step 70000 loss 0.01525
+proposer: step 71000 loss 0.01282
+proposer: step 72000 loss 0.01255
+proposer: step 73000 loss 0.01335
+proposer: step 74000 loss 0.01683
+proposer: step 75000 loss 0.01434
+proposer: step 76000 loss 0.01288
+proposer: step 77000 loss 0.01191
+proposer: step 78000 loss 0.01351
+proposer: step 79000 loss 0.01219
+proposer: step 80000 loss 0.01339
+proposer: step 81000 loss 0.01241
+proposer: step 82000 loss 0.01293
+proposer: step 83000 loss 0.01395
+proposer: step 84000 loss 0.00964
+proposer: step 85000 loss 0.01277
+proposer: step 86000 loss 0.01395
+proposer: step 87000 loss 0.01328
+proposer: step 88000 loss 0.01359
+proposer: step 89000 loss 0.01358
+proposer: step 90000 loss 0.01492
+proposer: step 91000 loss 0.01302
+proposer: step 92000 loss 0.01350
+proposer: step 93000 loss 0.01169
+proposer: step 94000 loss 0.01299
+proposer: step 95000 loss 0.01076
+proposer: step 96000 loss 0.01229
+proposer: step 97000 loss 0.01065
+proposer: step 98000 loss 0.00946
+proposer: step 99000 loss 0.01255
+proposer: step 100000 loss 0.01036
+phi model phi_model_r0.pt: step 5000 loss 17.6291
+phi model phi_model_r0.pt: step 10000 loss 14.4446
+phi model phi_model_r0.pt: step 15000 loss 13.2854
+phi model phi_model_r0.pt: step 20000 loss 12.1485
+phi model phi_model_r0.pt: step 25000 loss 11.7559
+phi model phi_model_r0.pt: step 30000 loss 11.4034
+phi model phi_model_r0.pt: step 35000 loss 11.0111
+phi model phi_model_r0.pt: step 40000 loss 10.7340
+phi model phi_model_r0.pt: step 45000 loss 10.3047
+phi model phi_model_r0.pt: step 50000 loss 10.4328
+phi model phi_model_r0.pt: step 55000 loss 10.0816
+phi model phi_model_r0.pt: step 60000 loss 10.1656
+phi model phi_model_r0.pt: step 65000 loss 9.6676
+phi model phi_model_r0.pt: step 70000 loss 9.8607
+phi model phi_model_r0.pt: step 75000 loss 9.9401
+phi model phi_model_r0.pt: step 80000 loss 9.6738
+phi model phi_model_r0.pt: step 85000 loss 9.6429
+phi model phi_model_r0.pt: step 90000 loss 9.5809
+phi model phi_model_r0.pt: step 95000 loss 9.5436
+phi model phi_model_r0.pt: step 100000 loss 9.3036
+{"phi_model": 0, "s": 2866.5}
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA A40" (44 GiB, sm_86, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module jepa_dojo.pusht_pro.render_fast d51cde3 load on device 'cuda:0' took 1.30 ms  (cached)
+Module jepa_dojo.pusht_pro.warp_sim d2463ba load on device 'cuda:0' took 305905.45 ms  (compiled)
+{"collect_block": [0, 300], "solved": 0.113, "elapsed_s": 368.5}
+{"collect_block": [300, 600], "solved": 0.113, "elapsed_s": 431.1}
+{"collect_block": [600, 900], "solved": 0.103, "elapsed_s": 493.7}
+{"collect_block": [900, 1000], "solved": 0.15, "elapsed_s": 514.9}
+{"round": 1, "solved": 0.114}
+phi model phi_model_r1.pt: step 5000 loss 13.7820
+phi model phi_model_r1.pt: step 10000 loss 13.1713
+phi model phi_model_r1.pt: step 15000 loss 12.8199
+phi model phi_model_r1.pt: step 20000 loss 12.6571
+phi model phi_model_r1.pt: step 25000 loss 12.6550
+phi model phi_model_r1.pt: step 30000 loss 12.2843
+{"phi_model": 1, "s": 894.3}
+{"collect_block": [0, 300], "solved": 0.193, "elapsed_s": 62.7}
+{"collect_block": [300, 600], "solved": 0.237, "elapsed_s": 125.4}
+{"collect_block": [600, 900], "solved": 0.2, "elapsed_s": 188.1}
+{"collect_block": [900, 1000], "solved": 0.21, "elapsed_s": 209.2}
+{"round": 2, "solved": 0.21}
+phi model phi_model_r2.pt: step 5000 loss 13.7271
+phi model phi_model_r2.pt: step 10000 loss 13.5082
+phi model phi_model_r2.pt: step 15000 loss 13.4317
+phi model phi_model_r2.pt: step 20000 loss 13.0988
+phi model phi_model_r2.pt: step 25000 loss 13.1131
+phi model phi_model_r2.pt: step 30000 loss 12.9449
+{"phi_model": 2, "s": 894.0}
+{"collect_block": [0, 300], "solved": 0.233, "elapsed_s": 62.7}
+{"collect_block": [300, 600], "solved": 0.22, "elapsed_s": 125.3}
+{"collect_block": [600, 900], "solved": 0.233, "elapsed_s": 188.0}
+{"collect_block": [900, 1000], "solved": 0.22, "elapsed_s": 209.2}
+{"round": 3, "solved": 0.228}
+phi model phi_model_r3.pt: step 5000 loss 13.7240
+phi model phi_model_r3.pt: step 10000 loss 13.4638
+phi model phi_model_r3.pt: step 15000 loss 13.3650
+phi model phi_model_r3.pt: step 20000 loss 13.1418
+phi model phi_model_r3.pt: step 25000 loss 13.4245
+phi model phi_model_r3.pt: step 30000 loss 13.3168
+{"phi_model": 3, "s": 904.7}
+cost_r3: step 10000 loss 8.26716
+cost_r3: step 20000 loss 6.38967
+cost_r3: step 30000 loss 6.03261
+cost_r3: step 40000 loss 6.10985
+cost_r3: step 50000 loss 6.32389
+cost_r3: step 60000 loss 6.22567
+cost_r3: step 70000 loss 6.80907
+cost_r3: step 80000 loss 6.96124
+cost_r3: step 90000 loss 5.77269
+cost_r3: step 100000 loss 9.43729
+cost_r3: step 110000 loss 5.85409
+cost_r3: step 120000 loss 6.67855
+cost_r3: step 130000 loss 7.06017
+cost_r3: step 140000 loss 6.63708
+cost_r3: step 150000 loss 6.60716
+cost_r3: step 160000 loss 6.40131
+cost_r3: step 170000 loss 8.52416
+cost_r3: step 180000 loss 8.04762
+cost_r3: step 190000 loss 7.98687
+cost_r3: step 200000 loss 7.23815
+cost_r3: step 210000 loss 7.29189
+cost_r3: step 220000 loss 6.67698
+cost_r3: step 230000 loss 6.66527
+cost_r3: step 240000 loss 8.47854
+cost_r3: step 250000 loss 5.81554
+cost_r3: step 260000 loss 7.28805
+cost_r3: step 270000 loss 7.15693
+cost_r3: step 280000 loss 6.67173
+cost_r3: step 290000 loss 8.23131
+cost_r3: step 300000 loss 6.33652
+{"collect_block": [0, 300], "solved": 0.393, "elapsed_s": 62.6}
+{"collect_block": [300, 600], "solved": 0.377, "elapsed_s": 125.2}
+{"collect_block": [600, 900], "solved": 0.353, "elapsed_s": 187.9}
+{"collect_block": [900, 1000], "solved": 0.35, "elapsed_s": 209.1}
+{"round": 4, "solved": 0.372}
+{"collect_block": [0, 300], "solved": 0.413, "elapsed_s": 62.7}
+{"collect_block": [300, 600], "solved": 0.393, "elapsed_s": 125.3}
+{"collect_block": [600, 900], "solved": 0.397, "elapsed_s": 188.0}
+{"collect_block": [900, 1000], "solved": 0.46, "elapsed_s": 209.2}
+{"round": 5, "solved": 0.407}
+{"collect_block": [0, 300], "solved": 0.313, "elapsed_s": 62.7}
+{"collect_block": [300, 600], "solved": 0.427, "elapsed_s": 125.4}
+{"collect_block": [600, 900], "solved": 0.377, "elapsed_s": 188.0}
+{"collect_block": [900, 1000], "solved": 0.36, "elapsed_s": 209.2}
+{"round": 6, "solved": 0.371}
+cost_r6: step 10000 loss 6.80962
+cost_r6: step 20000 loss 7.01551
+cost_r6: step 30000 loss 7.76274
+cost_r6: step 40000 loss 6.94198
+cost_r6: step 50000 loss 6.41536
+cost_r6: step 60000 loss 6.89775
+cost_r6: step 70000 loss 7.94647
+cost_r6: step 80000 loss 8.23485
+cost_r6: step 90000 loss 6.53754
+cost_r6: step 100000 loss 6.43479
+cost_r6: step 110000 loss 7.83648
+cost_r6: step 120000 loss 7.29679
+cost_r6: step 130000 loss 7.77468
+cost_r6: step 140000 loss 6.25092
+cost_r6: step 150000 loss 6.62415
+cost_r6: step 160000 loss 7.06156
+cost_r6: step 170000 loss 7.54057
+cost_r6: step 180000 loss 7.56683
+cost_r6: step 190000 loss 9.04049
+cost_r6: step 200000 loss 8.76431
+cost_r6: step 210000 loss 6.94386
+cost_r6: step 220000 loss 6.93289
+cost_r6: step 230000 loss 6.86910
+cost_r6: step 240000 loss 6.77100
+cost_r6: step 250000 loss 6.74680
+cost_r6: step 260000 loss 9.54801
+cost_r6: step 270000 loss 7.26341
+cost_r6: step 280000 loss 8.73205
+cost_r6: step 290000 loss 7.18180
+cost_r6: step 300000 loss 7.26693
+{"collect_block": [0, 300], "solved": 0.41, "elapsed_s": 62.7}
+{"collect_block": [300, 600], "solved": 0.35, "elapsed_s": 125.3}
+{"collect_block": [600, 900], "solved": 0.387, "elapsed_s": 188.0}
+{"collect_block": [900, 1000], "solved": 0.35, "elapsed_s": 209.2}
+{"round": 7, "solved": 0.379}
+{"collect_block": [0, 300], "solved": 0.4, "elapsed_s": 62.7}
+{"collect_block": [300, 600], "solved": 0.423, "elapsed_s": 125.4}
+{"collect_block": [600, 900], "solved": 0.383, "elapsed_s": 188.1}
+{"collect_block": [900, 1000], "solved": 0.42, "elapsed_s": 209.3}
+{"round": 8, "solved": 0.404}
+{"collect_block": [0, 300], "solved": 0.457, "elapsed_s": 62.7}
+{"collect_block": [300, 600], "solved": 0.393, "elapsed_s": 125.4}
+{"collect_block": [600, 900], "solved": 0.44, "elapsed_s": 188.1}
+{"collect_block": [900, 1000], "solved": 0.44, "elapsed_s": 209.2}
+{"round": 9, "solved": 0.431}
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA A40" (44 GiB, sm_86, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module jepa_dojo.pusht_pro.render_fast d51cde3 load on device 'cuda:0' took 1.09 ms  (cached)
+world: step 500 l_map 0.38737 l_phi 6.12952 80 s
+world: step 1000 l_map 0.36605 l_phi 5.41153 158 s
+world: step 1500 l_map 0.36080 l_phi 5.03125 237 s
+world: step 2000 l_map 0.34291 l_phi 4.88162 315 s
+world: step 2500 l_map 0.35276 l_phi 4.78093 393 s
+world: step 3000 l_map 0.33627 l_phi 4.58838 471 s
+world: step 3500 l_map 0.34640 l_phi 4.34495 549 s
+world: step 4000 l_map 0.31435 l_phi 4.27670 627 s
+world: step 4500 l_map 0.30652 l_phi 4.01005 705 s
+world: step 5000 l_map 0.33387 l_phi 4.35525 783 s
+world: step 5500 l_map 0.31520 l_phi 3.88405 861 s
+world: step 6000 l_map 0.29995 l_phi 3.78763 939 s
+world: step 6500 l_map 0.30806 l_phi 3.81501 1018 s
+world: step 7000 l_map 0.29849 l_phi 3.77231 1096 s
+world: step 7500 l_map 0.28439 l_phi 3.46709 1174 s
+world: step 8000 l_map 0.29135 l_phi 3.61960 1252 s
+world: step 8500 l_map 0.29636 l_phi 3.60666 1330 s
+world: step 9000 l_map 0.28520 l_phi 3.52062 1408 s
+world: step 9500 l_map 0.28117 l_phi 3.45406 1486 s
+world: step 10000 l_map 0.28644 l_phi 3.33547 1564 s
+world: step 10500 l_map 0.27337 l_phi 3.35358 1642 s
+world: step 11000 l_map 0.27623 l_phi 3.23132 1720 s
+world: step 11500 l_map 0.27468 l_phi 3.14580 1799 s
+world: step 12000 l_map 0.26823 l_phi 3.30351 1877 s
+world: step 12500 l_map 0.27836 l_phi 3.36100 1955 s
+world: step 13000 l_map 0.26704 l_phi 3.08429 2033 s
+world: step 13500 l_map 0.24874 l_phi 2.88863 2111 s
+world: step 14000 l_map 0.26727 l_phi 3.12475 2189 s
+world: step 14500 l_map 0.25593 l_phi 3.00336 2267 s
+world: step 15000 l_map 0.26634 l_phi 3.08796 2345 s
+world: step 15500 l_map 0.24805 l_phi 2.92340 2423 s
+world: step 16000 l_map 0.25691 l_phi 2.92872 2502 s
+world: step 16500 l_map 0.24541 l_phi 2.91096 2580 s
+world: step 17000 l_map 0.25402 l_phi 2.90015 2658 s
+world: step 17500 l_map 0.24564 l_phi 2.79732 2736 s
+world: step 18000 l_map 0.24718 l_phi 2.84324 2814 s
+world: step 18500 l_map 0.23955 l_phi 2.89399 2892 s
+world: step 19000 l_map 0.23703 l_phi 2.79396 2970 s
+world: step 19500 l_map 0.22285 l_phi 2.43657 3048 s
+world: step 20000 l_map 0.23544 l_phi 2.73280 3126 s
+world: step 20500 l_map 0.23701 l_phi 2.68502 3204 s
+world: step 21000 l_map 0.23949 l_phi 2.79089 3283 s
+world: step 21500 l_map 0.22619 l_phi 2.55131 3361 s
+world: step 22000 l_map 0.24059 l_phi 2.73369 3439 s
+world: step 22500 l_map 0.23276 l_phi 2.55830 3517 s
+world: step 23000 l_map 0.22960 l_phi 2.63807 3595 s
+world: step 23500 l_map 0.22438 l_phi 2.61905 3673 s
+world: step 24000 l_map 0.22932 l_phi 2.48310 3751 s
+world: step 24500 l_map 0.20918 l_phi 2.26883 3829 s
+world: step 25000 l_map 0.23675 l_phi 2.60310 3907 s
+world: step 25500 l_map 0.21733 l_phi 2.27891 3985 s
+world: step 26000 l_map 0.22259 l_phi 2.51074 4064 s
+world: step 26500 l_map 0.22078 l_phi 2.58007 4142 s
+world: step 27000 l_map 0.22027 l_phi 2.39277 4220 s
+world: step 27500 l_map 0.21761 l_phi 2.32918 4298 s
+world: step 28000 l_map 0.21555 l_phi 2.38128 4376 s
+world: step 28500 l_map 0.21289 l_phi 2.37571 4454 s
+world: step 29000 l_map 0.21524 l_phi 2.40875 4532 s
+world: step 29500 l_map 0.20188 l_phi 2.22590 4610 s
+world: step 30000 l_map 0.20886 l_phi 2.23426 4688 s
+world: step 30500 l_map 0.20939 l_phi 2.21958 4766 s
+world: step 31000 l_map 0.21137 l_phi 2.30857 4844 s
+world: step 31500 l_map 0.20965 l_phi 2.29706 4923 s
+world: step 32000 l_map 0.20224 l_phi 2.16227 5001 s
+world: step 32500 l_map 0.20435 l_phi 2.17590 5079 s
+world: step 33000 l_map 0.19804 l_phi 2.14440 5157 s
+world: step 33500 l_map 0.21041 l_phi 2.32096 5235 s
+world: step 34000 l_map 0.20723 l_phi 2.19924 5313 s
+world: step 34500 l_map 0.20214 l_phi 2.17172 5391 s
+world: step 35000 l_map 0.20274 l_phi 2.14099 5469 s
+world: step 35500 l_map 0.20785 l_phi 2.33865 5547 s
+world: step 36000 l_map 0.19453 l_phi 2.10685 5625 s
+world: step 36500 l_map 0.20314 l_phi 2.24940 5704 s
+world: step 37000 l_map 0.19063 l_phi 2.09430 5782 s
+world: step 37500 l_map 0.20626 l_phi 2.34655 5860 s
+world: step 38000 l_map 0.19656 l_phi 2.10697 5938 s
+world: step 38500 l_map 0.20279 l_phi 2.20057 6016 s
+world: step 39000 l_map 0.19994 l_phi 2.17407 6094 s
+world: step 39500 l_map 0.19744 l_phi 2.12154 6172 s
+world: step 40000 l_map 0.19874 l_phi 2.09612 6250 s
+world: step 40500 l_map 0.19623 l_phi 2.13212 6328 s
+world: step 41000 l_map 0.19329 l_phi 2.03054 6406 s
+world: step 41500 l_map 0.20280 l_phi 2.21125 6484 s
+world: step 42000 l_map 0.19611 l_phi 2.05519 6563 s
+world: step 42500 l_map 0.20476 l_phi 2.18795 6641 s
+world: step 43000 l_map 0.19691 l_phi 2.05855 6719 s
+world: step 43500 l_map 0.18883 l_phi 1.97696 6797 s
+world: step 44000 l_map 0.18773 l_phi 1.94844 6875 s
+world: step 44500 l_map 0.18170 l_phi 1.92033 6953 s
+world: step 45000 l_map 0.18616 l_phi 1.94902 7031 s
+world: step 45500 l_map 0.19880 l_phi 2.12913 7109 s
+world: step 46000 l_map 0.18464 l_phi 1.95501 7187 s
+world: step 46500 l_map 0.19206 l_phi 2.10624 7266 s
+world: step 47000 l_map 0.17463 l_phi 1.82502 7344 s
+world: step 47500 l_map 0.18419 l_phi 1.92171 7422 s
+world: step 48000 l_map 0.19217 l_phi 1.98819 7500 s
+world: step 48500 l_map 0.18857 l_phi 1.87436 7578 s
+world: step 49000 l_map 0.19399 l_phi 2.16872 7656 s
+world: step 49500 l_map 0.18276 l_phi 1.92375 7734 s
+world: step 50000 l_map 0.18818 l_phi 2.01537 7812 s
+world: step 50500 l_map 0.17278 l_phi 1.73082 7890 s
+world: step 51000 l_map 0.18385 l_phi 1.93966 7968 s
+world: step 51500 l_map 0.19222 l_phi 2.04269 8047 s
+world: step 52000 l_map 0.18233 l_phi 1.89112 8125 s
+world: step 52500 l_map 0.18740 l_phi 1.92518 8203 s
+world: step 53000 l_map 0.18437 l_phi 1.83724 8281 s
+world: step 53500 l_map 0.17747 l_phi 1.84773 8359 s
+world: step 54000 l_map 0.18327 l_phi 1.89333 8437 s
+Warp 1.20.0 initialized:
+   CUDA Toolkit 13.4, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA A40" (44 GiB, sm_86, mempool enabled)
+   Kernel cache:
+     /root/.cache/warp/1.20.0
+Module jepa_dojo.pusht_pro.render_fast d51cde3 load on device 'cuda:0' took 0.77 ms  (cached)
+critic: step 10000 loss 2.44213
+critic: step 20000 loss 5.75019
+critic: step 30000 loss 6.57353
+critic: step 40000 loss 8.12591
+critic: step 50000 loss 7.73777
+critic: step 60000 loss 8.09000
+critic: step 70000 loss 6.12266
+critic: step 80000 loss 5.17225
+critic: step 90000 loss 8.00008
+critic: step 100000 loss 7.39236
+critic: step 110000 loss 7.66376
+critic: step 120000 loss 6.71130
+critic: step 130000 loss 7.17420
+critic: step 140000 loss 8.31733
+critic: step 150000 loss 8.74866
+critic: step 160000 loss 7.74531
+critic: step 170000 loss 9.17459
+critic: step 180000 loss 8.96588
+critic: step 190000 loss 8.17129
+critic: step 200000 loss 8.27838
+critic: step 210000 loss 9.26782
+critic: step 220000 loss 8.32903
+critic: step 230000 loss 7.42765
+critic: step 240000 loss 8.28320
+critic: step 250000 loss 10.98783
+critic: step 260000 loss 8.71326
+critic: step 270000 loss 8.90944
+critic: step 280000 loss 8.39823
+critic: step 290000 loss 7.77614
+critic: step 300000 loss 9.73471
+loaded /workspace/runs/playwm

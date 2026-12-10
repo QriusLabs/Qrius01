@@ -1,0 +1,53 @@
+{
+ "policy": "playwm.policy",
+ "policy_arg": "{\"weights_dir\": \"/workspace/runs/playwm\"}",
+ "trained_on": "",
+ "note": "",
+ "jepa_dojo": "0.1.0",
+ "when": "2026-12-10T08:56:37Z",
+ "split": "test",
+ "tasks": 500,
+ "task_set": "3ccbb0b6d3c8",
+ "solved": 0.972,
+ "ci95": [
+  0.954,
+  0.983
+ ],
+ "steps_to_solve_median": 59.0,
+ "time_limit": 300,
+ "by_difficulty": {
+  "move <100px": {
+   "n": 84,
+   "solved": 1.0
+  },
+  "move 100-200px": {
+   "n": 177,
+   "solved": 0.966
+  },
+  "move >=200px": {
+   "n": 239,
+   "solved": 0.967
+  },
+  "turn <60deg": {
+   "n": 181,
+   "solved": 0.967
+  },
+  "turn 60-120deg": {
+   "n": 169,
+   "solved": 0.976
+  },
+  "turn >=120deg": {
+   "n": 150,
+   "solved": 0.973
+  },
+  "goal near a wall (<30px)": {
+   "n": 155,
+   "solved": 0.961
+  }
+ },
+ "stopped_early": null,
+ "elapsed_s": 1141.4,
+ "privileged": [],
+ "nonfinite_actions": 0,
+ "sim": "warp-active"
+}

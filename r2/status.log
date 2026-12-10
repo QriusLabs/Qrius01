@@ -1,0 +1,26 @@
+2026-12-09T19:25:10Z start
+2026-12-09T19:25:28Z install ok, training
+2026-12-10T08:37:31Z train exit 0
+total 1081087
+drwxr-xr-x 2 root root      4096 Dec 10 08:37 .
+drwxr-xr-x 2 root root      4096 Dec  9 19:25 ..
+-rw-r--r-- 1 root root  12900807 Dec 10 08:37 critic.pt
+-rw-r--r-- 1 root root  12901037 Dec 10 07:04 critic_100k.pt
+-rw-r--r-- 1 root root  12901037 Dec 10 07:50 critic_200k.pt
+-rw-r--r-- 1 root root  51609440 Dec 10 08:37 critic_resume.pt
+-rw-r--r-- 1 root root  17381493 Dec 10 00:40 encoder.pt
+-rw-r--r-- 1 root root 102905731 Dec 10 00:40 encoder_resume.pt
+-rw-r--r-- 1 root root 823297669 Dec 10 00:40 phi_play.pt
+-rw-r--r-- 1 root root  14458623 Dec  9 19:26 play.pt
+drwxr-xr-x 2 root root      4096 Dec 10 03:52 practice
+-rw-r--r-- 1 root root   5256709 Dec 10 01:23 proposer.pt
+-rw-r--r-- 1 root root  16876081 Dec 10 01:12 value_phi.pt
+-rw-r--r-- 1 root root  33763081 Dec 10 01:12 value_phi_resume.pt
+-rw-r--r-- 1 root root    694777 Dec 10 06:14 world.pt
+-rw-r--r-- 1 root root   2082748 Dec 10 06:14 world_resume.pt
+2026-12-10T08:37:31Z grading
+2026-12-10T08:56:38Z grade exit 0
+R2 solved 0.972 [0.954, 0.983] policy_arg {"weights_dir": "/workspace/runs/playwm"}
+2026-12-10T08:56:38Z done
+2026-12-10T08:56:38Z stopping pod
+{"actions":["start","terminate"],"args":"","cloud":"SECURE","cost":0.59,"createdAt":"2026-12-09T19:23:01.463Z","cudaVersion":"13.2","dataCenterId":"CA-MTL-1","disk":30,"env":{},"globalNetworking":{"enabled":false},"gpu":{"count":1,"id":"NVIDIA A40","memory":50,"vcpuCount":9},"id":"jq873vbe61i9y6","image":"runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404","locked":false,"mounts":{"network":[{"path":"/workspace","volumeId":"15dta26dq2"}]},"name":"qrius-r2","ports":[],"registry":null,"restarts":{"count":0,"lastExitCode":null,"max":null,"policy":"ALWAYS","terminateOnExit":false},"runtime":null,"ssh":{"direct":null,"proxy":{"command":"ssh jq873vbe61i9y6-64412877@ssh.runpod.io","host":"ssh.runpod.io","port":22,"username":"jq873vbe61i9y6-64412877"}},"startedAt":"2026-12-09T19:23:01.443Z","status":"EXITED","stopAt":null,"template":null}
