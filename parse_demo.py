@@ -17,7 +17,7 @@ NOT in a demo; the aim deltas (dyaw/dpitch) and the spotted-mask MASKING
 are built downstream in the transition writer, which needs these columns to
 exist -- which is why they are hard requirements here.
 """
-import argparse, re, sys
+import argparse, os, re, sys
 
 # Required: a missing one is a HARD ERROR (never silently dropped).
 # m_bSpottedByMask is required because the downstream masking depends on it;
@@ -81,6 +81,23 @@ def parse_with_policy(parser, ticks=None):
     return df, dropped_optional, missing_required
 
 
+def write_round_events(parser, path):
+    """Sidecar for transition_writer.py: freeze_end ticks + round_end (tick, winner, reason)."""
+    import pandas as pd
+    try:
+        fe = parser.parse_event("round_freeze_end")
+        re_ = parser.parse_event("round_end")
+    except Exception as e:
+        sys.exit("could not parse round events: %s" % e)
+    ev = pd.concat([
+        pd.DataFrame({"ev": "freeze_end", "tick": fe["tick"], "winner": None, "reason": None}),
+        pd.DataFrame({"ev": "round_end", "tick": re_["tick"],
+                      "winner": re_["winner"], "reason": re_["reason"]}),
+    ], ignore_index=True).sort_values("tick")
+    ev.to_parquet(path, index=False)
+    print("wrote %s: %d freeze_end, %d round_end" % (path, len(fe), len(re_)))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("demo", help="path to a .dem file")
@@ -118,6 +135,14 @@ def main():
                      f"Fix the names in REQUIRED_PROPS before parsing -- a missing "
                      f"approximate_spotted_by would silently produce an UNMASKED dataset.")
         print("required props all present:", REQUIRED_PROPS)
+        try:
+            n_fe = len(parser.parse_event("round_freeze_end"))
+            ends = parser.parse_event("round_end")
+            if "winner" not in ends.columns or n_fe == 0:
+                raise ValueError("round_end has no winner column or no freeze_end events")
+        except Exception as e:
+            sys.exit("round events unusable for segmentation: %s" % e)
+        print("round events OK: %d freeze_end, %d round_end" % (n_fe, len(ends)))
         print("probe OK -- safe to parse.")
         return
 
@@ -139,6 +164,7 @@ def main():
         df = df[df["tick"].isin(keep)]
 
     df.to_parquet(out)
+    write_round_events(parser, os.path.splitext(out)[0] + ".events.parquet")
     print(f"wrote {out}: {len(df):,} rows, {df['tick'].nunique():,} ticks "
           f"(every {args.rate} ticks), cols={list(df.columns)}")
     print(df.head())

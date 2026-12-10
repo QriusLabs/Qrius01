@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 
 from transition_writer import (assert_no_leak, build_transitions, enemy_visible,
-                               snapshot, wrap_deg)
+                               round_windows, snapshot, wrap_deg)
 
 
 def rec(t, sid, team, x, alive=True, spotted=(), yaw=0.0, pitch=0.0, btn=0, hp=100):
@@ -66,6 +66,36 @@ def test_leak_check_fires():
     except AssertionError:
         return
     raise AssertionError("leak check did not fire")
+
+
+def test_round_windows_pairs_and_drops_voided():
+    ev = pd.DataFrame([
+        dict(ev="round_end", tick=0, winner=None, reason=None),           # pre-match junk
+        dict(ev="freeze_end", tick=100, winner=None, reason=None),
+        dict(ev="round_end", tick=200, winner="T", reason="ct_killed"),
+        dict(ev="round_end", tick=350, winner=None, reason=None),         # voided restart
+        dict(ev="freeze_end", tick=400, winner=None, reason=None),
+        dict(ev="round_end", tick=500, winner="CT", reason="bomb_defused"),
+    ])
+    w = round_windows(ev)
+    assert [(a, b, c) for a, b, c, _ in w] == [(100, 200, 2), (400, 500, 3)]
+
+
+def test_segmentation_never_crosses_rounds():
+    rows = []
+    for t in range(30):
+        rows += [rec(t, 1, 2, t), rec(t, 10, 3, 900)]
+    windows = [(2, 12, 2, "x"), (16, 27, 3, "y")]
+    res = build_transitions(pd.DataFrame(rows), chunk=2, windows=windows)
+    assert len(res)
+    for _, r in res.iterrows():
+        inside = [w for w in windows if w[0] <= r["tick"] <= w[1]]
+        assert len(inside) == 1 and r["next_tick"] <= inside[0][1]   # never spans a round end
+    assert set(res.loc[res["round_idx"] == 1, "tick"]) == {2, 4, 6, 8, 10}
+    assert (res[(res["ego"] == 1) & (res["round_idx"] == 1)]["round_won"] == 1).all()
+    assert (res[(res["ego"] == 10) & (res["round_idx"] == 1)]["round_won"] == 0).all()
+    last = res[(res["ego"] == 1) & (res["round_idx"] == 1)].sort_values("tick").iloc[-1]
+    assert last["terminal"] == 1 and last["ticks_to_end"] == 2
 
 
 if __name__ == "__main__":

@@ -14,12 +14,19 @@ never be fed to the encoder.
 Action = buttons OR'd over the K ticks of the chunk (uint64)
        + aim delta between t and t+K (dyaw wrapped to [-180, 180), dpitch).
 
+Transitions are confined to live round windows (freeze-time end -> round end),
+read from the .events.parquet sidecar that parse_demo.py writes. Each row carries
+round_idx, round_won (did the ego's side win), ticks_to_end and terminal (last
+step of the round) -- the critic's targets. Without the sidecar the writer stops,
+unless --no-rounds is passed.
+
     python3 parse_demo.py data/match.dem data/match.ticks.parquet --rate 1
     python3 transition_writer.py data/match.ticks.parquet data/match.transitions.parquet --chunk 8
 
 Python 3.9 compatible; pandas/numpy; parquet via pyarrow (features available in 21+).
 """
 import argparse
+import os
 import sys
 
 import numpy as np
@@ -87,6 +94,32 @@ def snapshot(rows, ego_id):
     return obs, tgt
 
 
+SIDE = {"T": 2, "CT": 3}
+
+
+def round_windows(events):
+    """events: rows with ev in {freeze_end, round_end}, tick, winner, reason.
+    A live window is [freeze_end, the next round_end]. Dropped: a round_end with no
+    winner (voided / restarted round), and a window interrupted by another freeze_end.
+    Returns [(start_tick, end_tick, winning_team_num, reason), ...]."""
+    fe = sorted(int(t) for t in events.loc[events["ev"] == "freeze_end", "tick"])
+    ends = events[events["ev"] == "round_end"].sort_values("tick")
+    out = []
+    for k, f in enumerate(fe):
+        nxt = fe[k + 1] if k + 1 < len(fe) else None
+        after = ends[ends["tick"] > f]
+        if not len(after):
+            continue
+        e = after.iloc[0]
+        if nxt is not None and int(e["tick"]) > nxt:
+            continue
+        w = SIDE.get(e["winner"]) if isinstance(e["winner"], str) else None
+        if w is None:
+            continue
+        out.append((f, int(e["tick"]), w, str(e["reason"])))
+    return out
+
+
 def chunk_buttons(light, chunk):
     """light: tick/steamid/team_num/buttons for every tick.
     Returns (ticks, kept, btn) where btn[(chunk_idx, steamid)] = buttons OR'd over the chunk."""
@@ -115,16 +148,28 @@ def _to_frame(rows):
     return f
 
 
-def build_from(sub, ticks, kept, btn, chunk, batch_size=20000):
+def build_from(sub, ticks, kept, btn, chunk, windows=None, batch_size=20000):
     """sub: full rows for the kept ticks only. Builds transitions in batches."""
     sub = sub[sub["team_num"].isin([2, 3]) & sub["steamid"].notna()]
     by_tick = {int(t): g.to_dict("records") for t, g in sub.groupby("tick", sort=True)}
     step = float(np.median(np.diff(kept))) if len(kept) > 1 else float(chunk)
+    if windows:
+        w_start = np.array([w[0] for w in windows])
+        w_end = [w[1] for w in windows]
     frames, batch = [], []
     for i in range(len(kept) - 1):
         t0, t1 = int(kept[i]), int(kept[i + 1])
         if t1 - t0 > 2 * step or t0 not in by_tick or t1 not in by_tick:
             continue                      # gap / pause in the demo: never bridge it
+        lab = None
+        if windows:
+            w = int(np.searchsorted(w_start, t0, side="right")) - 1
+            if w < 0 or t1 > w_end[w]:
+                continue                  # not live, or would cross the round end
+            nxt = int(kept[i + 2]) if i + 2 < len(kept) else None
+            lab = {"round_idx": w + 1, "ticks_to_end": w_end[w] - t0,
+                   "terminal": float(nxt is None or nxt > w_end[w]),
+                   "round_reason": windows[w][3], "_win": windows[w][2]}
         rows0, rows1 = by_tick[t0], by_tick[t1]
         for ego in rows0:
             if not bool(ego["is_alive"]):
@@ -143,6 +188,9 @@ def build_from(sub, ticks, kept, btn, chunk, batch_size=20000):
             for k, v in obs1.items():
                 row["next_" + k] = v
             row.update(tgt1)
+            if lab is not None:
+                row.update({k: v for k, v in lab.items() if k != "_win"})
+                row["round_won"] = float(int(ego["team_num"]) == lab["_win"])
             batch.append(row)
             if len(batch) >= batch_size:
                 frames.append(_to_frame(batch))
@@ -152,12 +200,12 @@ def build_from(sub, ticks, kept, btn, chunk, batch_size=20000):
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 
-def build_transitions(df, chunk):
+def build_transitions(df, chunk, windows=None):
     """In-memory path (tests, small inputs)."""
     ticks, kept, btn = chunk_buttons(df[["tick", "steamid", "team_num", "buttons"]], chunk)
     if len(ticks) < chunk + 1:
         return pd.DataFrame()
-    return build_from(df[df["tick"].isin(kept)], ticks, kept, btn, chunk)
+    return build_from(df[df["tick"].isin(kept)], ticks, kept, btn, chunk, windows)
 
 
 def assert_no_leak(res):
@@ -179,6 +227,9 @@ def main():
     ap.add_argument("ticks", help="per-tick parquet from parse_demo.py (ideally --rate 1)")
     ap.add_argument("out", nargs="?", help="output transitions parquet")
     ap.add_argument("--chunk", type=int, default=8, help="ticks per decision step (default 8)")
+    ap.add_argument("--events", help="round-events sidecar (default: <ticks>.events.parquet)")
+    ap.add_argument("--no-rounds", action="store_true",
+                    help="allow transitions across round breaks (no round labels)")
     args = ap.parse_args()
     if args.chunk < 1:
         sys.exit("--chunk must be >= 1")
@@ -196,7 +247,16 @@ def main():
     # pass 2: heavy columns (incl. spotted lists) only for the decision ticks
     sub = pd.read_parquet(args.ticks, columns=REQUIRED,
                           filters=[("tick", "in", [int(t) for t in kept])])
-    res = build_from(sub, ticks, kept, btn, args.chunk)
+    windows = None
+    if not args.no_rounds:
+        ev_path = args.events or os.path.splitext(args.ticks)[0] + ".events.parquet"
+        if not os.path.exists(ev_path):
+            sys.exit("no round events at %s -- re-run parse_demo.py (it writes them), "
+                     "or pass --no-rounds to allow transitions across round breaks" % ev_path)
+        windows = round_windows(pd.read_parquet(ev_path))
+        if not windows:
+            sys.exit("round events parsed but no live round windows found")
+    res = build_from(sub, ticks, kept, btn, args.chunk, windows)
     if not len(res):
         sys.exit("no transitions produced")
     assert_no_leak(res)
@@ -207,6 +267,10 @@ def main():
           % (out, len(res), res["ego"].nunique(), res["tick"].nunique(), res.shape[1]))
     print("enemy visible rate per slot:", ["%.4f" % v for v in vis])
     print("leak check: PASS")
+    if windows:
+        by_side = res.groupby("ego_team")["round_won"].mean().round(3).to_dict()
+        print("rounds: %d live windows, %d used | round_won rate by side %s | terminal steps %d"
+              % (len(windows), res["round_idx"].nunique(), by_side, int(res["terminal"].sum())))
 
 
 if __name__ == "__main__":
