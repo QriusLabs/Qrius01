@@ -72,7 +72,8 @@ def snapshot(rows, ego_id):
                    key=lambda r: int(r["steamid"]))
     enemies = sorted((r for r in rows if int(r["team_num"]) in (2, 3) and int(r["team_num"]) != team),
                      key=lambda r: int(r["steamid"]))
-    obs = {"ego_alive": float(bool(ego["is_alive"]))}
+    # side is on the scoreboard (legit) and changes what a good move is
+    obs = {"ego_alive": float(bool(ego["is_alive"])), "ego_is_ct": float(team == 3)}
     for f in EGO_FEATS:
         obs["ego_" + f] = float(ego[f])
     for i in range(N_MATES):

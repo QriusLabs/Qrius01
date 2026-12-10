@@ -39,6 +39,8 @@ def test_snapshot_masks_hidden_and_keeps_targets():
     assert tgt["tgt_enemy1_X"] == 600 and tgt["tgt_enemy2_X"] == 700   # truth only in targets
     assert not any(k.startswith("enemy") and k.endswith("health") for k in obs)
     assert obs["enemies_alive"] == 4
+    assert obs["ego_is_ct"] == 0.0                      # ego 1 is on team 2 (T)
+    assert snapshot(rows, 10)[0]["ego_is_ct"] == 1.0    # ego 10 is on team 3 (CT)
 
 
 def test_end_to_end_chunk_and_action():
@@ -100,7 +102,8 @@ def test_segmentation_never_crosses_rounds():
     inputs = set(model_inputs(res.columns))
     assert not any(c.startswith(("next_", "tgt_")) for c in inputs)
     assert not inputs & {"tick", "next_tick", "ego", "ego_team", "round_idx"}
-    assert {"act_buttons", "act_dyaw", "act_dpitch", "ego_X", "enemy0_vis"} <= inputs
+    assert {"act_buttons", "act_dyaw", "act_dpitch", "ego_X", "enemy0_vis", "ego_is_ct"} <= inputs
+    assert "ego_team" not in inputs                     # raw team id stays bookkeeping-only
 
 
 def test_schema_rejects_unprefixed_future_labels_and_unknown_columns():
